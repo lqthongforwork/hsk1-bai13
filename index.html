@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bài 12 · 一个新朋友 — Bài học tương tác HSK 1</title>
+<!--
+  ============================================================
+  BÀI HỌC TƯƠNG TÁC TIẾNG TRUNG · HSK 1
+  Bài 12: 一个新朋友 (Một người bạn mới)
+  - File HTML đơn, chạy offline, KHÔNG cần thư viện ngoài.
+  - GIÁO VIÊN MUỐN SỬA NỘI DUNG: kéo xuống phần JavaScript,
+    mọi từ vựng / câu hỏi đều nằm trong khối "DỮ LIỆU" có chú thích.
+  - Cấu trúc tái sử dụng được cho các bài HSK khác: chỉ cần thay
+    dữ liệu trong khối DỮ LIỆU, phần ENGINE bên dưới giữ nguyên.
+  ============================================================
+-->
+<style>
+  /* ====== BẢNG MÀU & BIẾN (đổi màu tại đây) — TÔNG XANH LÁ – NGỌC LAM ====== */
+  :root{
+    --bg:#f3fbf6;            /* nền bạc hà nhạt */
+    --ink:#21342b;          /* chữ chính (xanh đậm) */
+    --muted:#6f867a;        /* chữ phụ */
+    --primary:#13a06a;      /* xanh lá tươi */
+    --primary-soft:#e1f5ec;
+    --accent:#0fb3c6;       /* ngọc lam / aqua */
+    --accent-soft:#dcf4f8;
+    --green:#1f9d57; --green-soft:#dcf3e2;   /* đúng */
+    --red:#e3567a;  --red-soft:#fce2ea;       /* sai */
+    --gold:#f2a93b; --gold-soft:#fdeecf;      /* nhấn/điểm */
+    --card:#ffffff;
+    --line:#d9e9e1;
+    --radius:18px;
+    --shadow:0 10px 28px rgba(20,90,60,.10);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:linear-gradient(180deg,#f4fbf6,#e9f6f0);
+    color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+    font-size:18px; line-height:1.6;
+    -webkit-text-size-adjust:100%;
+  }
+  .hz,.cn{font-family:"Kaiti SC","KaiTi","STKaiti","Noto Serif CJK SC","Songti SC","PingFang SC","Microsoft YaHei",serif;}
+  .py{color:var(--primary);font-style:italic}
+  .py-sm{color:var(--muted);font-size:.85em;font-style:italic}
+  .en{color:var(--accent);font-size:.9em}
+
+  .wrap{max-width:940px;margin:0 auto;padding:0 16px 70px}
+
+  /* ====== HEADER ====== */
+  header.top{text-align:center;padding:26px 16px 10px;position:relative}
+  header.top .badge{display:inline-block;background:var(--accent-soft);color:#0a8493;
+    font-weight:700;padding:4px 14px;border-radius:999px;font-size:.8rem;letter-spacing:.5px}
+  header.top h1{margin:.35em 0 .1em;font-size:2.05rem}
+  header.top h1 .cn{color:var(--primary)}
+  header.top .sub{color:var(--muted);margin:0}
+
+  /* nút tăng / giảm cỡ chữ */
+  .fontctl{display:inline-flex;align-items:center;gap:6px;margin-top:12px;
+    background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 8px;box-shadow:var(--shadow)}
+  .fontctl button{border:0;background:var(--primary-soft);color:var(--primary);font-weight:800;
+    width:34px;height:30px;border-radius:8px;cursor:pointer;font-size:1rem;font-family:inherit}
+  .fontctl button:hover{filter:brightness(.97)}
+  .fontctl .lbl{font-size:.8rem;color:var(--muted);min-width:42px;text-align:center;font-weight:700}
+
+  /* thanh tiến độ */
+  .progress{height:9px;background:#e0efe7;border-radius:999px;overflow:hidden;max-width:940px;margin:14px auto 0}
+  .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));width:10%;transition:width .4s}
+
+  /* ====== NAV ====== */
+  nav.steps{position:sticky;top:0;z-index:20;background:rgba(243,251,246,.95);
+    backdrop-filter:blur(6px);border-bottom:1px solid var(--line);margin-top:14px}
+  nav.steps .inner{max-width:940px;margin:0 auto;display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:thin}
+  nav.steps button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--muted);
+    padding:8px 13px;border-radius:999px;font-size:.9rem;cursor:pointer;white-space:nowrap;transition:all .2s;font-weight:600}
+  nav.steps button .n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:#eef3f0;color:var(--muted);
+    align-items:center;justify-content:center;font-size:.78rem;margin-right:6px}
+  nav.steps button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+  nav.steps button.active .n{background:#fff;color:var(--primary)}
+  nav.steps button.done .n{background:var(--green);color:#fff}
+
+  /* ====== SECTION ====== */
+  section.step{display:none;animation:fade .35s ease}
+  section.step.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .step h2{font-size:1.55rem;margin:24px 0 4px;display:flex;align-items:center;gap:10px}
+  .step h2 .ic{font-size:1.4rem}
+  .step h3.sub-h{font-size:1.25rem;margin:22px 0 6px;display:flex;align-items:center;gap:8px}
+  .lead{color:var(--muted);margin:0 0 18px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+  .card.tinted{background:var(--primary-soft);border-color:#bfe9d6}
+  .card.aqua{background:var(--accent-soft);border-color:#bfe9ef}
+  .card.gold{background:var(--gold-soft);border-color:#f4d9a6}
+
+  .pill{display:inline-block;background:var(--primary-soft);color:var(--primary);
+    border-radius:999px;padding:2px 12px;font-size:.8rem;font-weight:700;margin-bottom:8px}
+  .pill.aqua{background:var(--accent-soft);color:#0a8493}
+  .pill.gold{background:var(--gold-soft);color:#b9791a}
+  .pill.red{background:var(--red-soft);color:var(--red)}
+
+  ul.clean{list-style:none;padding:0;margin:0}
+  ul.clean li{padding:8px 0;border-bottom:1px dashed var(--line);display:flex;gap:10px;align-items:flex-start}
+  ul.clean li:last-child{border-bottom:0}
+  ul.clean li .dot{color:var(--accent);font-weight:800;flex:0 0 auto}
+
+  .kw{background:linear-gradient(180deg,transparent 60%,#ffe39a 60%);border-radius:3px;padding:0 1px;font-weight:600}
+  .tag{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 8px;border-radius:999px;
+    background:#eef3f0;color:var(--muted);margin-left:4px;vertical-align:middle}
+
+  /* chips xem trước từ vựng (giới thiệu) */
+  .vchips{display:flex;flex-wrap:wrap;gap:8px}
+  .vchip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:1.05rem;box-shadow:var(--shadow)}
+  .vchip .cn{color:var(--primary);font-weight:700}
+  .vchip small{color:var(--muted)}
+
+  /* ====== VOCAB CARDS ====== */
+  .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px}
+  .vcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;
+    box-shadow:var(--shadow);transition:transform .15s;position:relative}
+  .vcard:hover{transform:translateY(-3px)}
+  .vcard .top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .vcard .hz{font-size:2rem;color:var(--primary);line-height:1.1}
+  .vcard .py{font-size:1rem}
+  .vcard .mean{font-weight:700;margin:6px 0 2px}
+  .vcard .emoji{font-size:1.3rem}
+  .vcard .ex{background:var(--bg);border-radius:12px;padding:8px 10px;font-size:.95rem;margin-top:8px}
+  .vcard .ex .cn{font-size:1.05rem}
+  .vcard .ex .expy{color:var(--muted);font-style:italic;font-size:.85rem;display:block}
+  .vcard .ex .exvi{color:var(--muted);font-size:.9rem;display:block;margin-top:2px}
+  .vcard .ex .exen{color:var(--accent);font-size:.85rem;display:block;margin-top:1px}
+  .spk{border:0;background:var(--primary-soft);color:var(--primary);border-radius:10px;padding:4px 10px;
+    cursor:pointer;font-size:.9rem;font-weight:700;font-family:inherit}
+  .spk:hover{filter:brightness(.97)}
+
+  /* ====== FLASHCARD CAROUSEL ====== */
+  .fcarousel{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .flashcard{perspective:1200px;width:min(360px,92vw);height:230px;cursor:pointer}
+  .fc-inner{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+  .flashcard.flipped .fc-inner{transform:rotateY(180deg)}
+  .fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;padding:16px;border:1px solid var(--line)}
+  .fc-front{background:linear-gradient(160deg,#e3f6ec,#cfeede)}
+  .fc-front .hz{font-size:3rem;color:var(--primary)}
+  .fc-front .tap{position:absolute;bottom:12px;font-size:.72rem;color:var(--muted)}
+  .fc-back{background:linear-gradient(160deg,#ddf4f8,#c9eef4);transform:rotateY(180deg);overflow:auto}
+  .fc-back .py{font-size:1.15rem;font-weight:700}
+  .fc-back .mean{font-weight:800;margin:3px 0;font-size:1.1rem}
+  .fc-back .en{margin-bottom:4px}
+  .fc-back .ex{font-size:.92rem;color:#3f5249;margin-top:4px}
+  .fc-back .ex .cn{color:var(--ink)}
+  .fc-counter{font-weight:700;color:var(--muted)}
+
+  /* ====== EXERCISES (chung) ====== */
+  .ex-block{margin-bottom:18px}
+  .ex-block h3{font-size:1.12rem;margin:0 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .ex-block .hint{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+  .badge-type{font-size:.66rem;font-weight:800;letter-spacing:.4px;text-transform:uppercase;
+    background:var(--accent-soft);color:#0a8493;border-radius:999px;padding:2px 9px}
+
+  .qrow{padding:12px 0;border-bottom:1px dashed var(--line)}
+  .qrow:last-of-type{border-bottom:0}
+  .q-text{margin:0 0 8px;font-weight:600}
+  .q-text .cn{font-weight:700}
+
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opt{border:1.6px solid var(--line);background:var(--card);border-radius:12px;padding:9px 14px;cursor:pointer;transition:all .15s;font-size:1rem}
+  .opt .cn{font-size:1.1rem}
+  .opt:hover{border-color:var(--primary)}
+  .opt.sel{border-color:var(--primary);background:var(--primary-soft)}
+  .opt.correct{border-color:var(--green);background:var(--green-soft);animation:pop .3s}
+  .opt.wrong{border-color:var(--red);background:var(--red-soft);animation:shake .3s}
+  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+  select.blank{font-size:1.05rem;font-family:inherit;border:1.6px dashed var(--primary);border-radius:10px;
+    padding:4px 8px;background:#fbfffd;color:var(--primary);font-weight:700;margin:0 3px}
+  select.blank.correct{border-color:var(--green);color:var(--green);background:var(--green-soft);border-style:solid}
+  select.blank.wrong{border-color:var(--red);color:var(--red);background:var(--red-soft);border-style:solid}
+
+  input.ans-input{font-size:1.15rem;font-family:inherit;border:1.6px solid var(--line);border-radius:10px;
+    padding:8px 12px;width:100%;max-width:520px;background:#fbfffd;color:var(--ink)}
+  input.ans-input:focus{outline:none;border-color:var(--primary)}
+  input.ans-input.correct{border-color:var(--green);background:var(--green-soft)}
+  input.ans-input.wrong{border-color:var(--red);background:var(--red-soft)}
+  .reveal{margin-top:8px;background:var(--green-soft);border:1px solid var(--green);border-radius:12px;padding:8px 12px;color:#15663a}
+  .reveal .cn{font-size:1.2rem;color:var(--ink)}
+
+  /* matching */
+  .match-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .match-col{display:flex;flex-direction:column;gap:8px}
+  .match-item{border:1.6px solid var(--line);background:var(--card);border-radius:12px;padding:9px 12px;
+    cursor:pointer;display:flex;align-items:center;gap:9px;transition:all .15s;min-height:52px}
+  .match-item:hover{border-color:var(--primary)}
+  .match-item.sel{border-color:var(--accent);background:var(--accent-soft)}
+  .match-item.correct{border-color:var(--green);background:var(--green-soft)}
+  .match-item.wrong{border-color:var(--red);background:var(--red-soft)}
+  .match-item .hz{font-size:1.3rem;color:var(--primary)}
+  .match-item .emoji{font-size:1.6rem}
+  .match-num,.match-badge{flex:0 0 auto;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:800}
+  .match-num{background:var(--primary);color:#fff}
+  .match-badge{background:#eef3f0;color:#b9c6bf}
+  .match-badge.set{background:var(--accent);color:#fff}
+  .match-item .col{display:flex;flex-direction:column;line-height:1.2}
+
+  /* ordering / writing builder */
+  .order-answer{min-height:54px;border:1.6px dashed var(--primary);border-radius:12px;padding:8px;
+    display:flex;flex-wrap:wrap;gap:6px;background:#fbfffd;margin-bottom:8px;align-items:center}
+  .order-pool{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:1.6px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;cursor:pointer;font-size:1.12rem;transition:all .15s}
+  .chip:hover{border-color:var(--primary);background:var(--primary-soft)}
+  .chip .cn{font-size:1.12rem}
+  .order-answer .chip{border-color:var(--primary);background:var(--primary-soft)}
+  .order-answer.correct{border-style:solid;border-color:var(--green);background:var(--green-soft)}
+  .order-answer.wrong{border-style:solid;border-color:var(--red);background:var(--red-soft)}
+  .order-answer .empty{color:var(--muted);font-size:.9rem}
+
+  /* drag & drop pairing */
+  .drag-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .drag-pool{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;min-height:60px;
+    border:1.6px dashed var(--accent);border-radius:12px;padding:10px;background:#f6feff}
+  .drag-item{border:1.6px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;cursor:grab;
+    font-size:1.25rem;color:var(--primary);font-weight:700;touch-action:none;user-select:none}
+  .drag-item.sel{border-color:var(--accent);background:var(--accent-soft)}
+  .drag-item.dragging{opacity:.4}
+  .drop-list{display:flex;flex-direction:column;gap:8px}
+  .drop-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card)}
+  .drop-row .mean{flex:1}
+  .drop-slot{flex:0 0 auto;min-width:90px;min-height:46px;border:1.8px dashed var(--primary);border-radius:10px;
+    display:flex;align-items:center;justify-content:center;background:#fbfffd;padding:4px}
+  .drop-slot.over{background:var(--primary-soft);border-style:solid}
+  .drop-slot .drag-item{cursor:pointer}
+  .drop-slot.correct{border-color:var(--green);background:var(--green-soft);border-style:solid}
+  .drop-slot.wrong{border-color:var(--red);background:var(--red-soft);border-style:solid}
+
+  /* memory game */
+  .mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .mem-card{perspective:700px;height:84px;cursor:pointer}
+  .mem-in{position:relative;width:100%;height:100%;transition:transform .4s;transform-style:preserve-3d}
+  .mem-card.flip .mem-in,.mem-card.matched .mem-in{transform:rotateY(180deg)}
+  .mem-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;font-weight:700;border:1px solid var(--line)}
+  .mem-front{background:linear-gradient(160deg,var(--primary),#0c8d5c);color:#fff;font-size:1.5rem}
+  .mem-back{background:var(--card);transform:rotateY(180deg);font-size:1.05rem}
+  .mem-back .cn{font-size:1.4rem;color:var(--primary)}
+  .mem-card.matched .mem-back{background:var(--green-soft);border-color:var(--green)}
+  @media (max-width:560px){.mem-grid{grid-template-columns:repeat(3,1fr)}.mem-front{font-size:1.2rem}}
+
+  /* timed game */
+  .timed-box{text-align:center}
+  .timer-bar{height:10px;background:#e0efe7;border-radius:999px;overflow:hidden;margin:10px 0}
+  .timer-bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold));width:100%;transition:width 1s linear}
+  .timed-q{font-size:2.4rem;color:var(--primary);margin:10px 0}
+  .timed-opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .timed-opts .opt{font-size:1.05rem;min-width:120px;text-align:center}
+  .timed-stat{font-weight:800;color:var(--ink)}
+
+  /* buttons */
+  .btn{border:0;border-radius:12px;padding:10px 18px;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .1s,filter .15s}
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:var(--primary);color:#fff}
+  .btn-primary:hover{filter:brightness(1.07)}
+  .btn-ghost{background:#fff;color:var(--primary);border:1.6px solid var(--primary)}
+  .btn-accent{background:var(--accent);color:#fff}
+  .btn-gold{background:var(--gold);color:#fff}
+  .btn-sm{padding:6px 12px;font-size:.85rem}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+
+  .score{font-weight:800;padding:6px 14px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+  .score.good{background:var(--green-soft);color:var(--green);border-color:var(--green)}
+  .score.mid{background:var(--gold-soft);color:#b9791a;border-color:var(--gold)}
+
+  .feedback{margin-top:8px;font-weight:700}
+  .feedback.ok{color:var(--green)} .feedback.no{color:var(--red)}
+
+  /* reading (đoạn văn kể chuyện) */
+  .rd-line{display:flex;gap:12px;padding:12px 10px;border-bottom:1px dashed var(--line);border-radius:10px;transition:background .25s}
+  .rd-line:last-child{border-bottom:0}
+  .rd-line.reading-now{background:var(--gold-soft);box-shadow:inset 3px 0 0 var(--gold)}
+  .rd-num{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--primary-soft);color:var(--primary);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem}
+  .bubble{flex:1}
+  .bubble .cn{font-size:1.45rem;line-height:1.7}
+  .bubble .py{font-size:.95rem;display:block;margin-top:2px}
+  .bubble .vi{color:var(--muted);font-size:.95rem;display:block;margin-top:2px}
+  .bubble .play{border:0;background:transparent;cursor:pointer;font-size:1.1rem;margin-left:6px}
+  .hide{display:none !important}
+
+  /* analysis */
+  .seg{border-left:4px solid var(--primary);padding:4px 0 4px 14px;margin-bottom:8px}
+  .seg .cn{font-size:1.4rem}
+  .seg .py{display:block;font-size:.92rem}
+  .seg .vi{display:block;color:var(--muted)}
+  .seg .en{display:block}
+  .note{background:var(--primary-soft);border-radius:12px;padding:10px 12px;font-size:.95rem;margin:8px 0}
+  .note b{color:var(--primary)}
+  .note.gram{background:var(--accent-soft)} .note.gram b{color:#0a8493}
+  .note.mean{background:var(--gold-soft)} .note.mean b{color:#b9791a}
+
+  table.ex-table{width:100%;border-collapse:collapse;font-size:.98rem}
+  table.ex-table td{padding:8px 6px;border-bottom:1px dashed var(--line);vertical-align:top}
+  table.ex-table td.cn{font-size:1.2rem;white-space:nowrap;padding-right:12px}
+  .x-bad{color:var(--red);text-decoration:line-through}
+  .x-good{color:var(--green);font-weight:700}
+
+  .footnav{display:flex;justify-content:space-between;margin:24px 0 8px;gap:10px}
+  .footnav .btn{flex:1;max-width:230px}
+  .footnav .btn.left{margin-right:auto} .footnav .btn.right{margin-left:auto}
+
+  .result-big{text-align:center;padding:10px}
+  .result-big .emo{font-size:3rem}
+  .result-big .num{font-size:2rem;font-weight:800}
+
+  /* luyện nói */
+  .speak-card .speak-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+  .speak-q{font-size:1.7rem;color:var(--primary);font-weight:600;margin:2px 0;line-height:1.5}
+  .speak-card .vi-q{color:var(--muted);margin:2px 0 6px}
+  .speak-ans{margin-top:10px;background:var(--green-soft);border:1px solid var(--green);border-radius:12px;padding:10px 12px;animation:fade .3s}
+  .speak-ans .ans-line{font-size:1.25rem;color:var(--ink);margin:3px 0}
+  .speak-ans .ansvi{color:var(--muted);font-size:.9rem;margin-top:4px}
+  .role-line{display:flex;gap:10px;padding:8px 0;align-items:flex-start}
+  .role-line .tagrole{flex:0 0 auto;font-weight:800;color:#fff;border-radius:8px;padding:2px 10px;font-size:.8rem}
+  .role-line .tagrole.t{background:var(--primary)} .role-line .tagrole.s{background:var(--accent)}
+
+  footer.foot{text-align:center;color:var(--muted);font-size:.85rem;padding:20px}
+
+  @media (max-width:560px){
+    body{font-size:17px}
+    header.top h1{font-size:1.6rem}
+    .bubble .cn{font-size:1.25rem}
+    .match-item .hz{font-size:1.15rem}
+    .match-grid{gap:10px}
+    .drag-wrap{grid-template-columns:1fr}
+    .timed-q{font-size:2rem}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <span class="badge">HSK 1 · BÀI 12</span>
+  <h1><span class="cn">一个新朋友</span></h1>
+  <p class="sub">Một người bạn mới · Bài học tương tác</p>
+  <div class="fontctl">
+    <button onclick="changeFont(-1)" aria-label="Giảm cỡ chữ">A−</button>
+    <span class="lbl" id="fontLbl">100%</span>
+    <button onclick="changeFont(1)" aria-label="Tăng cỡ chữ">A+</button>
+  </div>
+</header>
+<div class="progress"><i id="bar"></i></div>
+
+<!-- ====== THANH ĐIỀU HƯỚNG 10 PHẦN ====== -->
+<nav class="steps"><div class="inner" id="nav"></div></nav>
+
+<div class="wrap">
+
+  <!-- ============ PHẦN 1: GIỚI THIỆU ============ -->
+  <section class="step" id="s0">
+    <h2><span class="ic">📘</span> 1. Giới thiệu bài học</h2>
+    <p class="lead">Hôm nay nhân vật chính quen được một <b>người bạn Trung Quốc</b> ở công ty. Người bạn ấy dẫn anh đi ăn, hứa dạy nấu món Trung Quốc — và anh quyết tâm học tiếng Trung để trò chuyện nhiều hơn!</p>
+
+    <div class="card tinted">
+      <span class="pill">🎯 Mục tiêu — sau bài học em có thể</span>
+      <ul class="clean">
+        <li><span class="dot">›</span> Hiểu và ghi nhớ <b>11 từ vựng</b> mới của bài.</li>
+        <li><span class="dot">›</span> Đọc và hiểu được đoạn văn kể chuyện.</li>
+        <li><span class="dot">›</span> Dùng từ vựng trong giao tiếp cơ bản (làm quen, mời đi ăn, rủ học cùng…).</li>
+        <li><span class="dot">›</span> Trả lời câu hỏi và <b>viết câu đơn giản</b> về chủ đề bạn bè.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="pill aqua">📖 Từ vựng sẽ học</span>
+      <div class="vchips" id="vpreview"></div>
+    </div>
+
+    <div class="card aqua">
+      <span class="pill aqua">⭐ Mẫu câu chính trong bài</span>
+      <p style="margin:.3em 0"><b class="cn" style="font-size:1.2rem">带 + ai + 去 + nơi</b> — dẫn ai đó đến đâu. VD: <b class="cn">他带我去饭馆。</b></p>
+      <p style="margin:.2em 0"><b class="cn" style="font-size:1.2rem">教 + ai + làm gì</b> — dạy ai làm gì. VD: <b class="cn">他教我做菜。</b></p>
+      <p style="margin:.2em 0 0"><b class="cn" style="font-size:1.2rem">第一次 + V</b> — lần đầu làm gì. VD: <b class="cn">我第一次吃中国菜。</b></p>
+    </div>
+
+    <div class="card gold">
+      <span class="pill gold">⏱️ Thời lượng</span>
+      <p style="margin:.3em 0 0">Khoảng <b>120 phút</b> — em có thể chia thành nhiều buổi nhỏ. Đừng quên nghỉ giải lao nhé!</p>
+    </div>
+
+    <div class="card">
+      <span class="pill">🔥 Khởi động</span>
+      <p style="margin:.2em 0 .6em">Thử trả lời bằng tiếng Trung (bấm để xem gợi ý):</p>
+      <ul class="clean" id="warmup"></ul>
+    </div>
+
+    <div class="footnav">
+      <span></span>
+      <button class="btn btn-primary right" onclick="go(1)">Bắt đầu học ›</button>
+    </div>
+  </section>
+
+  <!-- ============ PHẦN 2: TỪ VỰNG ============ -->
+  <section class="step" id="s1">
+    <h2><span class="ic">📖</span> 2. Từ vựng trọng tâm</h2>
+    <p class="lead">11 từ/cụm từ. Mỗi thẻ có pinyin, nghĩa Việt – Anh, từ loại, ví dụ và nút 🔊 nghe phát âm.</p>
+    <div class="vgrid" id="vocab"></div>
+    <div class="footnav">
+      <button class="btn btn-ghost left" onclick="go(0)">‹ Giới thiệu</button>
+      <button class="btn btn-primary right" onclick="go(2)">Ôn flashcards ›</button>
+    </div>
+  </section>
+
+  <!-- ============ PHẦN 3: FLASHCARDS ============ -->
+  <section class="step" id="s2">
+    <h2><span class="ic">🃏</span> 3. Flashcards ôn từ vựng</h2>
+    <p class="lead">Bấm vào thẻ để lật. Mặt trước: chữ Hán · Mặt sau: pinyin, nghĩa Việt, nghĩa Anh, ví dụ.</p>
+    <div class="fcarousel">
+      <div class="flashcard" id="flashcard" onclick="flipFlash()"></div>
+      <div class="fc-counter" id="fcCounter"></div>
+      <div class="btn-row" style="justify-content:center">
+        <button class="btn btn-ghost btn-sm" onclick="flashPrev()">‹ Quay lại</button>
+        <button class="btn btn-primary btn-sm" onclick="flashNext()">Tiếp theo ›</button>
+        <button class="btn btn-accent btn-sm" onclick="flashShuffle()">🔀 Trộn ngẫu nhiên</button>
+        <button class="btn btn-gold btn-sm" onclick="flashRandom()">🎲 Học ngẫu nhiên</button>
+        <button class="btn btn-ghost btn-sm" onclick="speakFlash()">🔊 Nghe</button>
+      </div>
+      <div class="fc-counter" id="fcLearned"></div>
+    </div>
+    <div class="footnav">
+      <button class="btn btn-ghost left" onclick="go(1)">‹ Từ vựng</button>
+      <button class="btn btn-primary right" onclick="go(3)">Luyện tập ›</button>
+    </div>
+  </section>
+
+  <!-- ============ PHẦN 4: LUYỆN TẬP TỪ VỰNG ============ -->
+  <section class="step" id="s3">
+    <h2><span class="ic">✏️</span> 4. Luyện tập từ vựng</h2>
+    <p class="lead">10 dạng bài khác nhau. Mỗi dạng có phản hồi đúng/sai ngay, lời giải và tính điểm.</p>
+
+    <div class="card ex-block">
+      <h3>🔗 a) Nối từ với nghĩa <span class="badge-type">Nối cặp</span></h3>
+      <p class="hint">Bấm 1 từ bên trái, rồi bấm nghĩa bên phải để ghép cặp.</p>
+      <div id="matchMeanWrap"></div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="checkMatchMean()">Kiểm tra</button>
+        <button class="btn btn-ghost" onclick="renderMatchMean()">Làm lại</button><span class="score hide" id="matchMeanScore"></span></div>
+    </div>
+
+    <div class="card ex-block">
+      <h3>🔤 b) Nối từ với pinyin <span class="badge-type">Nối cặp</span></h3>
+      <p class="hint">Ghép mỗi chữ Hán với pinyin đúng.</p>
+      <div id="matchPyWrap"></div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="checkMatchPy()">Kiểm tra</button>
+        <button class="btn btn-ghost" onclick="renderMatchPy()">Làm lại</button><span class="score hide" id="matchPyScore"></span></div>
+    </div>
+
+    <div class="card ex-block">
+      <h3>😀 c) Nối từ với hình minh hoạ <span class="badge-type">Nối cặp</span></h3>
+      <p class="hint">Ghép mỗi chữ Hán với biểu tượng phù hợp.</p>
+      <div id="matchEmojiWrap"></div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="checkMatchEmoji()">Kiểm tra</button>
+        <button class="btn btn-ghost" onclick="renderMatchEmoji()">Làm lại</button><span class="score hide" id="matchEmojiScore"></span></div>
+    </div>
+
+    <div class="card ex-block">
+      <h3>✅ d) Chọn đáp án đúng <span class="badge-type">Trắc nghiệm</span></h3>
+      <p class="hint">Mỗi câu chọn một đáp án.</p>
+      <div id="vmcqWrap"></div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="checkVmcq()">Kiểm tra</button>
+        <button class="btn btn-ghost" onclick="renderVmcq()">Làm lại</button><span class="score hide" id="vmcqScore"></span></div>
+    </div>
+
+    <div class="card ex-block">
+      <h3>🧱 e) Điền từ vào chỗ trống <span class="badge-type">Điền từ</span></h3>
+      <p class="hint">Chọn từ đúng để hoàn thành câu.</p>
+      <div id="vfillWrap"></div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="checkVfill()">Kiểm tra</button>
+        <button class="btn btn-ghost" onclick="renderVfill()">Làm lại</button><span class="score hide" id="vfillScore"></span></div>
+    </div>
+
+    <div class="card ex-block">
+      <h3>🧩 f) Chọn từ thích hợp hoàn thành câu <span class="badge-type">Hoàn thành câu</span></h3>
+      <p class="hint">Đọc cả câu rồi chọn từ hợp nghĩa nhất.</p>
+      <div id="vchooseWrap"></div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="checkVchoose()">Kiểm tra</button>
+        <button class="btn btn-ghost" onclick="renderVchoose()">Làm lại</button><span class="score hide" id="vchooseScore"></span></div>
+    </div>
+
+    <div class="card ex-block">
+      <h3>🫳 g) Kéo thả ghép cặp <span class="badge-type">Kéo thả</span></h3>
+      <p class="hint">Kéo chữ Hán vào ô bên cạnh nghĩa đúng. (Trên điện thoại: bấm chữ rồi bấm ô.)</p>
+      <div id="dragWrap"></div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="checkDrag()">Kiểm tra</button>
+        <button class="btn btn-ghost" onclick="renderDrag()">Làm lại</button><span class="score hide" id="dragScore"></span></div>
+    </div>
+
+    <div class="card ex-block">
+      <h3>🧠 h) Trò chơi lật thẻ ghi nhớ <span class="badge-type">Memory</span></h3>
+      <p class="hint">Lật 2 thẻ để tìm cặp <b>chữ Hán ↔ nghĩa</b>. Tìm hết các cặp với ít lượt nhất!</p>
+      <div id="memWrap"></div>
+      <div class="btn-row"><span class="timed-stat" id="memStat">Lượt: 0 · Cặp: 0/6</span>
+        <button class="btn btn-ghost" onclick="renderMem()">Chơi lại</button></div>
+    </div>
+
+    <div class="card ex-block">
+      <h3>🔡 i) Sắp xếp pinyin <span class="badge-type">Sắp xếp</span></h3>
+      <p class="hint">Bấm các âm tiết theo đúng thứ tự để tạo pinyin của cụm từ. Bấm lại để bỏ ra.</p>
+      <div id="pyorderWrap"></div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="checkPyorder()">Kiểm tra</button>
+        <button class="btn btn-ghost" onclick="renderPyorder()">Làm lại</button><span class="score hide" id="pyorderScore"></span></div>
+    </div>
+
+    <div class="card ex-block">
+      <h3>⏱️ j) Trò chơi tính giờ <span class="badge-type">Tính giờ</span></h3>
+      <p class="hint">Nhìn nghĩa tiếng Việt, chọn chữ Hán đúng. Trả lời thật nhanh trong 45 giây!</p>
+      <div id="timedWrap"></div>
+    </div>
+
+    <div class="footnav">
+      <button class="btn btn-ghost left" onclick="go(2)">‹ Flashcards</button>
+      <button class="btn btn-primary right" onclick="go(4)">Đọc bài ›</button>
+    </div>
+  </section>
+
+  <!-- ============ PHẦN 5: BÀI ĐỌC ============ -->
+  <section class="step" id="s4">
+    <h2><span class="ic">💬</span> 5. Bài đọc chính</h2>
+    <p class="lead">Đoạn văn nhân vật <b>“tôi”</b> kể về người bạn mới. Từ <span class="kw">tô vàng</span> là từ đã học.</p>
+    <div class="btn-row" style="margin-bottom:10px">
+      <button class="btn btn-ghost" id="btnPy" onclick="togglePy()">Ẩn pinyin</button>
+      <button class="btn btn-ghost" id="btnVi" onclick="toggleVi()">Hiện nghĩa</button>
+      <button class="btn btn-accent" onclick="readAll()">🔊 Nghe toàn bài</button>
+      <button class="btn btn-ghost" onclick="stopRead()">⏹ Dừng</button>
+    </div>
+    <div class="card" id="reading"></div>
+    <div class="footnav">
+      <button class="btn btn-ghost left" onclick="go(3)">‹ Luyện từ vựng</button>
+      <button class="btn btn-primary right" onclick="go(5)">Phân tích ›</button>
+    </div>
+  </section>
+
+  <!-- ============ PHẦN 6: PHÂN TÍCH ============ -->
+  <section class="step" id="s5">
+    <h2><span class="ic">🔍</span> 6. Phân tích từng câu</h2>
+    <p class="lead">Mỗi câu: chữ Hán · pinyin · nghĩa Việt · nghĩa Anh · từ mới · ngữ pháp · ý nghĩa.</p>
+    <div id="analysis"></div>
+    <div class="footnav">
+      <button class="btn btn-ghost left" onclick="go(4)">‹ Bài đọc</button>
+      <button class="btn btn-primary right" onclick="go(6)">Đọc hiểu ›</button>
+    </div>
+  </section>
+
+  <!-- ============ PHẦN 7: ĐỌC HIỂU ============ -->
+  <section class="step" id="s6">
+    <h2><span class="ic">🧠</span> 7. Luyện đọc hiểu</h2>
+    <p class="lead">7 dạng câu hỏi kiểm tra mức độ <b>hiểu nội dung</b>, không chỉ chép lại bài.</p>
+
+    <div class="card ex-block">
+      <h3>⚖️ a) Đúng hay Sai? <span class="badge-type">Đúng/Sai</span></h3>
+      <div id="cTFWrap"></div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="checkCtf()">Kiểm tra</button>
+        <button class="btn btn-ghost" onclick="renderCtf()">Làm lại</button><span class="score hide" id="cTFScore"></span></div>
+    </div>
+
+    <div class="card ex-block">
+      <h3>✅ b) Trắc nghiệm suy luận <span class="badge-type">Trắc nghiệm</span></h3>
+      <div id="cMcqWrap"></div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="checkCmcq()">Kiểm tra</button>
+        <button class="btn btn-ghost" onclick="renderCmcq()">Làm lại</button><span class="score hide" id="cMcqScore"></span></div>
+    </div>
+
+    <div class="card ex-block">
+      <h3>🧱 c) Điền từ theo ý hiểu <span class="badge-type">Điền từ</span></h3>
+      <div id="cFillWrap"></div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="checkCfill()">Kiểm tra</button>
+        <button class="btn btn-ghost" onclick="renderCfill()">Làm lại</button><span class="score hide" id="cFillScore"></span></div>
+    </div>
+
+    <div class="card ex-block">
+      <h3>🔗 d) Nối hai vế câu <span class="badge-type">Nối câu</span></h3>
+      <p class="hint">Nối nửa đầu với nửa sau đúng theo bài.</p>
+      <div id="cMatchWrap"></div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="checkCmatch()">Kiểm tra</button>
+        <button class="btn btn-ghost" onclick="renderCmatch()">Làm lại</button><span class="score hide" id="cMatchScore"></span></div>
+    </div>
+
+    <div class="card ex-block">
+      <h3>🗣️ e) Hành động này là của ai? <span class="badge-type">Phân vai</span></h3>
+      <p class="hint">Trong bài, việc sau là của <b>“Tôi”</b> hay của <b>“Người bạn”</b>?</p>
+      <div id="cWhoWrap"></div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="checkCwho()">Kiểm tra</button>
+        <button class="btn btn-ghost" onclick="renderCwho()">Làm lại</button><span class="score hide" id="cWhoScore"></span></div>
+    </div>
+
+    <div class="card ex-block">
+      <h3>🔢 f) Sắp xếp trình tự câu chuyện <span class="badge-type">Sắp xếp</span></h3>
+      <p class="hint">Bấm các câu theo đúng thứ tự xuất hiện trong bài đọc.</p>
+      <div id="cOrderWrap"></div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="checkCorder()">Kiểm tra</button>
+        <button class="btn btn-ghost" onclick="renderCorder()">Làm lại</button><span class="score hide" id="cOrderScore"></span></div>
+    </div>
+
+    <div class="card ex-block">
+      <h3>💬 g) Hoàn thành hội thoại <span class="badge-type">Hoàn thành</span></h3>
+      <p class="hint">Chọn câu phù hợp để hoàn thành đoạn hội thoại.</p>
+      <div id="cCompleteWrap"></div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="checkCcomplete()">Kiểm tra</button>
+        <button class="btn btn-ghost" onclick="renderCcomplete()">Làm lại</button><span class="score hide" id="cCompleteScore"></span></div>
+    </div>
+
+    <div class="footnav">
+      <button class="btn btn-ghost left" onclick="go(5)">‹ Phân tích</button>
+      <button class="btn btn-primary right" onclick="go(7)">Luyện viết ›</button>
+    </div>
+  </section>
+
+  <!-- ============ PHẦN 8: LUYỆN VIẾT ============ -->
+  <section class="step" id="s7">
+    <h2><span class="ic">✍️</span> 8. Luyện viết — sắp xếp câu</h2>
+    <p class="lead">12 câu. Bấm (hoặc kéo) các cụm từ theo đúng thứ tự. Sau mỗi câu có giải thích đáp án.</p>
+    <div id="writeWrap"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="checkWrite()">Kiểm tra tất cả</button>
+      <button class="btn btn-ghost" onclick="renderWrite()">Làm lại</button>
+      <span class="score hide" id="writeScore"></span>
+    </div>
+    <div class="footnav">
+      <button class="btn btn-ghost left" onclick="go(6)">‹ Đọc hiểu</button>
+      <button class="btn btn-primary right" onclick="go(8)">Luyện nói ›</button>
+    </div>
+  </section>
+
+  <!-- ============ PHẦN 9: LUYỆN NÓI ============ -->
+  <section class="step" id="s8">
+    <h2><span class="ic">🗣️</span> 9. Luyện nói</h2>
+    <p class="lead">Nghe – nói – đóng vai. Bấm 🔊 để nghe, 💡 để xem gợi ý.</p>
+
+    <h3 class="sub-h"><span class="ic">🔁</span> a) Đọc theo (nghe và nhắc lại)</h3>
+    <div id="echoWrap"></div>
+
+    <h3 class="sub-h"><span class="ic">🎭</span> b) Đóng vai</h3>
+    <p class="hint" style="margin-top:0">Đọc theo từng vai rồi đổi vai cho nhau. Có 3 tình huống: hai người bạn, đồng nghiệp, giáo viên – học sinh.</p>
+    <div id="roleWrap"></div>
+
+    <h3 class="sub-h"><span class="ic">🧩</span> c) Luyện mẫu câu</h3>
+    <p class="hint" style="margin-top:0">Nhìn gợi ý, tự nói thành câu hoàn chỉnh, rồi bấm 💡 để so sánh.</p>
+    <div id="patternWrap"></div>
+
+    <h3 class="sub-h"><span class="ic">🙋</span> d) Trả lời câu hỏi cá nhân</h3>
+    <p class="hint" style="margin-top:0">15 câu hỏi. Chỉ dùng những từ đã học. Trả lời to, rõ ràng.</p>
+    <div id="personalWrap"></div>
+
+    <div class="footnav">
+      <button class="btn btn-ghost left" onclick="go(7)">‹ Luyện viết</button>
+      <button class="btn btn-primary right" onclick="go(9)">Củng cố ›</button>
+    </div>
+  </section>
+
+  <!-- ============ PHẦN 10: CỦNG CỐ ============ -->
+  <section class="step" id="s9">
+    <h2><span class="ic">🏆</span> 10. Củng cố cuối bài</h2>
+    <p class="lead">Tóm tắt toàn bộ bài học và một bài kiểm tra tổng hợp để tự đánh giá.</p>
+
+    <div class="card">
+      <span class="pill">📖 Từ vựng đã học</span>
+      <div class="vchips" id="sumVocab" style="margin-top:6px"></div>
+    </div>
+
+    <div class="card tinted">
+      <span class="pill">💬 Nội dung bài đọc</span>
+      <p style="margin:.3em 0 0">Nhân vật <b class="cn">在公司认识了一个新朋友</b> (người Trung Quốc). Buổi tối bạn ấy <b class="cn">带我去中国饭馆</b> — lần đầu ăn món Trung Quốc, rất ngon. Bạn hứa <b class="cn">周末教我做中国菜</b> nên nhân vật <b class="cn">非常高兴</b>. Vì bạn nói tiếng Anh không giỏi, nhân vật muốn <b class="cn">学习汉语</b> để hai người <b class="cn">交流更多</b>.</p>
+    </div>
+
+    <div class="card">
+      <span class="pill">⭐ Mẫu câu quan trọng</span>
+      <ul class="clean" id="sumPatterns"></ul>
+    </div>
+
+    <div class="card red" style="background:var(--red-soft);border-color:#f3c6d3">
+      <span class="pill red">⚠️ Lỗi thường mắc</span>
+      <ul class="clean">
+        <li><span class="dot">✗</span>Sai trật tự <b class="cn">带</b>: phải là <span class="x-good cn">他带我去饭馆</span>, không nói <span class="x-bad cn">他去带我饭馆</span>.</li>
+        <li><span class="dot">✗</span>Trật tự <b class="cn">教</b>: <span class="x-good cn">他教我做菜</span> (dạy ai + làm gì).</li>
+        <li><span class="dot">✗</span>Đọc sai thanh: <b class="cn">教 jiāo</b> (thanh 1), <b class="cn">认识 rènshi</b> (识 đọc nhẹ), <b class="cn">高兴 gāoxìng</b>.</li>
+        <li><span class="dot">✗</span>Nhầm <b class="cn">第一</b> (thứ nhất) với <b class="cn">一</b> (một). <b class="cn">第一次</b> = lần đầu tiên.</li>
+      </ul>
+    </div>
+
+    <div class="card gold">
+      <span class="pill gold">🧠 Mẹo ghi nhớ</span>
+      <ul class="clean">
+        <li><span class="dot">›</span><b class="cn">饭馆</b> = 饭 (cơm) + 馆 (quán) → nơi ăn cơm = quán ăn 🍜.</li>
+        <li><span class="dot">›</span><b class="cn">周末</b> = 周 (tuần) + 末 (cuối) → cuối tuần 📅.</li>
+        <li><span class="dot">›</span><b class="cn">第一</b> = 第 + 一 → "thứ nhất" 🥇; thêm <b class="cn">次</b> = lần đầu tiên.</li>
+        <li><span class="dot">›</span><b class="cn">交流</b> = trao đổi qua lại 💬; <b class="cn">认识</b> 🤝 = làm quen.</li>
+      </ul>
+    </div>
+
+    <h3 class="sub-h"><span class="ic">📝</span> Kiểm tra tổng hợp (16 câu)</h3>
+    <div class="card">
+      <div id="finalWrap"></div>
+      <div class="btn-row">
+        <button class="btn btn-gold" onclick="checkFinal()">Chấm điểm</button>
+        <button class="btn btn-ghost" onclick="renderFinal()">Làm lại</button>
+      </div>
+      <div id="finalResult" class="result-big hide"></div>
+    </div>
+
+    <div class="footnav">
+      <button class="btn btn-ghost left" onclick="go(8)">‹ Luyện nói</button>
+      <button class="btn btn-primary right" onclick="go(0)">↺ Học lại từ đầu</button>
+    </div>
+  </section>
+
+</div>
+
+<footer class="foot">Bài học tương tác · HSK 1 · 一个新朋友 — Chúc em học vui! 加油！💪</footer>
+
+<script>
+/* ================================================================
+   ============   DỮ LIỆU BÀI HỌC — SỬA NỘI DUNG Ở ĐÂY   ==========
+   ================================================================ */
+/* --- (1) TỪ VỰNG: chữ Hán, pinyin, nghĩa Việt, nghĩa Anh, từ loại, emoji, ví dụ --- */
+const VOCAB = [
+  {hz:'公司', py:'gōngsī',   vi:'công ty',                 en:'company',            loai:'danh từ',  emoji:'🏢', ex:'他在公司。',           expy:'Tā zài gōngsī.',                exvi:'Anh ấy ở công ty.',                 exen:'He is at the company.'},
+  {hz:'认识', py:'rènshi',   vi:'quen, làm quen, nhận biết',en:'to know, to meet',  loai:'động từ',  emoji:'🤝', ex:'很高兴认识你。',       expy:'Hěn gāoxìng rènshi nǐ.',        exvi:'Rất vui được làm quen với bạn.',    exen:'Nice to meet you.'},
+  {hz:'晚上', py:'wǎnshang', vi:'buổi tối',                en:'evening, night',     loai:'danh từ',  emoji:'🌙', ex:'晚上我在家。',         expy:'Wǎnshang wǒ zài jiā.',          exvi:'Buổi tối tôi ở nhà.',               exen:'In the evening I am at home.'},
+  {hz:'带',   py:'dài',      vi:'dẫn, mang theo',          en:'to bring, to lead',  loai:'động từ',  emoji:'🎒', ex:'他带我去饭馆。',       expy:'Tā dài wǒ qù fànguǎn.',         exvi:'Anh ấy dẫn tôi đến quán ăn.',       exen:'He takes me to a restaurant.'},
+  {hz:'饭馆', py:'fànguǎn',  vi:'quán ăn, nhà hàng',       en:'restaurant',         loai:'danh từ',  emoji:'🍜', ex:'这个饭馆很好。',       expy:'Zhège fànguǎn hěn hǎo.',        exvi:'Quán ăn này rất tốt.',              exen:'This restaurant is very good.'},
+  {hz:'第一', py:'dì-yī',    vi:'thứ nhất, đầu tiên',      en:'first',              loai:'số từ',    emoji:'🥇', ex:'今天是第一天。',       expy:'Jīntiān shì dì-yī tiān.',       exvi:'Hôm nay là ngày đầu tiên.',         exen:'Today is the first day.'},
+  {hz:'周末', py:'zhōumò',   vi:'cuối tuần',               en:'weekend',            loai:'danh từ',  emoji:'📅', ex:'周末我休息。',         expy:'Zhōumò wǒ xiūxi.',              exvi:'Cuối tuần tôi nghỉ ngơi.',          exen:'I rest on the weekend.'},
+  {hz:'教',   py:'jiāo',     vi:'dạy',                     en:'to teach',           loai:'động từ',  emoji:'👩‍🏫',ex:'老师教我们汉语。',     expy:'Lǎoshī jiāo wǒmen Hànyǔ.',      exvi:'Cô giáo dạy chúng tôi tiếng Trung.',exen:'The teacher teaches us Chinese.'},
+  {hz:'高兴', py:'gāoxìng',  vi:'vui, vui mừng',           en:'happy, glad',        loai:'tính từ',  emoji:'😄', ex:'我很高兴。',           expy:'Wǒ hěn gāoxìng.',               exvi:'Tôi rất vui.',                      exen:'I am very happy.'},
+  {hz:'交流', py:'jiāoliú',  vi:'giao lưu, trao đổi',      en:'to communicate',     loai:'động từ',  emoji:'💬', ex:'我们用汉语交流。',     expy:'Wǒmen yòng Hànyǔ jiāoliú.',     exvi:'Chúng tôi giao lưu bằng tiếng Trung.',exen:'We communicate in Chinese.'},
+  {hz:'更',   py:'gèng',     vi:'hơn, càng',               en:'more, even more',    loai:'phó từ',   emoji:'⬆️', ex:'这个更好。',           expy:'Zhège gèng hǎo.',               exvi:'Cái này tốt hơn.',                  exen:'This one is even better.'}
+];
+
+/* --- (2) Khởi động (giới thiệu) --- */
+const WARMUP = [
+  { q:'你认识中国朋友吗？', hint:'我认识。/ 我不认识。 (Mình quen / không quen bạn người Trung Quốc.)' },
+  { q:'你喜欢吃中国菜吗？', hint:'我很喜欢。/ 我不太喜欢。 (Mình rất thích / không thích lắm món Trung Quốc.)' },
+  { q:'周末你做什么？',     hint:'周末我休息。/ 周末我去商店。 (Cuối tuần mình nghỉ / đi cửa hàng.)' }
+];
+
+/* ====== DỮ LIỆU LUYỆN TẬP TỪ VỰNG ====== */
+/* (4a) Nối từ – nghĩa | (4b) Nối từ – pinyin | (4c) Nối từ – emoji */
+const MM = [
+  {hz:'公司',py:'gōngsī',vi:'công ty'},{hz:'认识',py:'rènshi',vi:'làm quen'},{hz:'晚上',py:'wǎnshang',vi:'buổi tối'},
+  {hz:'带',py:'dài',vi:'dẫn, mang theo'},{hz:'饭馆',py:'fànguǎn',vi:'quán ăn'}
+];
+const MP = [
+  {hz:'第一',py:'dì-yī'},{hz:'周末',py:'zhōumò'},{hz:'教',py:'jiāo'},
+  {hz:'高兴',py:'gāoxìng'},{hz:'交流',py:'jiāoliú'},{hz:'更',py:'gèng'}
+];
+const ME = [
+  {hz:'公司',emoji:'🏢',vi:'công ty'},{hz:'饭馆',emoji:'🍜',vi:'quán ăn'},{hz:'周末',emoji:'📅',vi:'cuối tuần'},
+  {hz:'高兴',emoji:'😄',vi:'vui mừng'},{hz:'教',emoji:'👩‍🏫',vi:'dạy'},{hz:'晚上',emoji:'🌙',vi:'buổi tối'}
+];
+
+/* (4d) Trắc nghiệm từ vựng */
+const VMCQ = [
+  {q:'"公司" nghĩa là gì?', opts:['công ty','quán ăn','trường học'], a:0},
+  {q:'"认识" nghĩa là gì?', opts:['quên','làm quen, quen biết','nghỉ ngơi'], a:1},
+  {q:'"饭馆" nghĩa là gì?', opts:['quán ăn, nhà hàng','cửa hàng','công ty'], a:0},
+  {q:'"高兴" nghĩa là gì?', opts:['mệt','vui mừng','bận'], a:1},
+  {q:'"教" nghĩa là gì?', opts:['học','dạy','gọi'], a:1},
+  {q:'"更" nghĩa là gì?', opts:['hơn, càng','rất','một chút'], a:0}
+];
+
+/* (4e) Điền từ (select trong câu) */
+const VFILL = [
+  {before:'我在',     after:'认识了新朋友。', answer:'公司', options:['公司','饭馆','学校'], vi:'Tôi quen bạn mới ở công ty.'},
+  {before:'晚上他',   after:'我去饭馆。',     answer:'带',   options:['带','教','买'],       vi:'Buổi tối anh ấy dẫn tôi đến quán ăn.'},
+  {before:'这是我',   after:'次吃中国菜。',   answer:'第一', options:['第一','晚上','周末'], vi:'Đây là lần đầu tôi ăn món Trung Quốc.'},
+  {before:'他可以',   after:'我做中国菜。',   answer:'教',   options:['教','认识','交流'],   vi:'Anh ấy có thể dạy tôi nấu món Trung Quốc.'},
+  {before:'我非常',   after:'。',             answer:'高兴', options:['高兴','公司','饭馆'], vi:'Tôi rất vui.'},
+  {before:'我们可以', after:'更多了。',       answer:'交流', options:['交流','认识','带'],   vi:'Chúng tôi có thể giao lưu nhiều hơn.'}
+];
+
+/* (4f) Chọn từ thích hợp hoàn thành câu */
+const VCHOOSE = [
+  {q:'今天我在公司 ___ 了一个新朋友。', opts:['认识','休息','喜欢'], a:0},
+  {q:'晚上他 ___ 我去中国饭馆。',       opts:['带','教','买'],       a:0},
+  {q:'周末他可以 ___ 我做中国菜。',     opts:['教','认识','带'],     a:0},
+  {q:'我们可以用汉语 ___ 。',           opts:['交流','高兴','饭馆'], a:0},
+  {q:'学习汉语，我们可以交流 ___ 多。', opts:['更','很','第一'],     a:0}
+];
+
+/* (4g) Kéo thả ghép cặp */
+const DRAG = [
+  {hz:'公司',vi:'công ty'},{hz:'带',vi:'dẫn, mang theo'},{hz:'教',vi:'dạy'},
+  {hz:'周末',vi:'cuối tuần'},{hz:'高兴',vi:'vui mừng'},{hz:'更',vi:'hơn, càng'}
+];
+
+/* (4h) Memory ghép cặp chữ Hán ↔ nghĩa */
+const MEM = [
+  {hz:'认识',vi:'làm quen'},{hz:'晚上',vi:'buổi tối'},{hz:'饭馆',vi:'quán ăn'},
+  {hz:'第一',vi:'thứ nhất'},{hz:'交流',vi:'giao lưu'},{hz:'公司',vi:'công ty'}
+];
+
+/* (4i) Sắp xếp pinyin */
+const PYORDER = [
+  {hz:'认识朋友',   syl:['rèn','shi','péng','you'],        vi:'Làm quen bạn bè'},
+  {hz:'中国饭馆',   syl:['zhōng','guó','fàn','guǎn'],      vi:'Quán ăn Trung Quốc'},
+  {hz:'周末教做菜', syl:['zhōu','mò','jiāo','zuò','cài'],  vi:'Cuối tuần dạy nấu ăn'},
+  {hz:'非常高兴',   syl:['fēi','cháng','gāo','xìng'],      vi:'Rất vui mừng'},
+  {hz:'交流更多',   syl:['jiāo','liú','gèng','duō'],       vi:'Giao lưu nhiều hơn'},
+  {hz:'第一次',     syl:['dì','yī','cì'],                  vi:'Lần đầu tiên'}
+];
+
+/* (4j) Trò chơi tính giờ */
+const TIMED_SECONDS = 45;
+
+/* ====== BÀI ĐỌC (đoạn văn kể chuyện, 1 người kể = "tôi") ====== */
+const READING = [
+  {cn:'今天在公司认识了一个新朋友，他是个中国人。',
+   py:'Jīntiān zài gōngsī rènshi le yí ge xīn péngyou, tā shì ge Zhōngguó rén.',
+   vi:'Hôm nay ở công ty tôi quen được một người bạn mới, anh ấy là người Trung Quốc.',
+   en:'Today at the company I made a new friend; he is Chinese.'},
+  {cn:'晚上他带我去了一个中国饭馆，这是我第一次吃中国菜，很好吃，我很喜欢。',
+   py:'Wǎnshang tā dài wǒ qù le yí ge Zhōngguó fànguǎn, zhè shì wǒ dì-yī cì chī Zhōngguó cài, hěn hǎochī, wǒ hěn xǐhuan.',
+   vi:'Buổi tối anh ấy dẫn tôi đến một quán ăn Trung Quốc, đây là lần đầu tôi ăn món Trung Quốc, rất ngon, tôi rất thích.',
+   en:'In the evening he took me to a Chinese restaurant. It was my first time eating Chinese food — very tasty, I really liked it.'},
+  {cn:'他说周末可以教我做中国菜，我非常高兴。',
+   py:'Tā shuō zhōumò kěyǐ jiāo wǒ zuò Zhōngguó cài, wǒ fēicháng gāoxìng.',
+   vi:'Anh ấy nói cuối tuần có thể dạy tôi nấu món Trung Quốc, tôi vô cùng vui mừng.',
+   en:'He said he could teach me to cook Chinese food on the weekend — I was very happy.'},
+  {cn:'他是个很好的朋友，但是他的英语不好，我想我可以学习汉语，我们就可以交流更多了。',
+   py:'Tā shì ge hěn hǎo de péngyou, dànshì tā de yīngyǔ bù hǎo, wǒ xiǎng wǒ kěyǐ xuéxí Hànyǔ, wǒmen jiù kěyǐ jiāoliú gèng duō le.',
+   vi:'Anh ấy là một người bạn rất tốt, nhưng tiếng Anh của anh ấy không giỏi, tôi nghĩ tôi có thể học tiếng Trung, thế là chúng tôi có thể giao lưu nhiều hơn.',
+   en:'He is a very good friend, but his English is not good. I think I can study Chinese, so we can communicate more.'}
+];
+
+/* ====== PHÂN TÍCH TỪNG CÂU (i = chỉ số dòng trong READING) ====== */
+const ANALYSIS = [
+  {i:0,
+   words:'<b>今天</b> jīntiān: hôm nay · <b>在</b> zài: ở · <b>公司</b> gōngsī: công ty · <b>认识</b> rènshi: làm quen · <b>了</b> le: trợ từ (đã) · <b>一个</b> yí ge: một (cái/người) · <b>新</b> xīn: mới · <b>朋友</b> péngyou: bạn · <b>中国人</b>: người Trung Quốc.',
+   gram:'<b>在 + nơi chốn + V</b>: <span class="cn">在公司认识</span> = làm quen ở công ty. <b>了</b> sau động từ cho biết việc đã xảy ra. <b>个</b> là lượng từ chung cho người/vật.',
+   mean:'Câu mở đầu giới thiệu: hôm nay nhân vật quen một người bạn mới người Trung Quốc tại công ty.'},
+  {i:1,
+   words:'<b>晚上</b> wǎnshang: buổi tối · <b>带</b> dài: dẫn · <b>去</b> qù: đi · <b>饭馆</b> fànguǎn: quán ăn · <b>第一次</b> dì-yī cì: lần đầu tiên · <b>吃</b> chī: ăn · <b>菜</b> cài: món ăn · <b>好吃</b> hǎochī: ngon · <b>喜欢</b> xǐhuan: thích.',
+   gram:'<b>带 + ai + 去 + nơi</b>: <span class="cn">带我去饭馆</span> = dẫn tôi đến quán ăn. <b>第一次 + V</b> = lần đầu làm gì: <span class="cn">第一次吃</span>.',
+   mean:'Buổi tối người bạn dẫn nhân vật đi ăn món Trung Quốc lần đầu tiên; món rất ngon nên nhân vật rất thích.'},
+  {i:2,
+   words:'<b>说</b> shuō: nói · <b>周末</b> zhōumò: cuối tuần · <b>可以</b> kěyǐ: có thể · <b>教</b> jiāo: dạy · <b>做</b> zuò: làm/nấu · <b>菜</b>: món ăn · <b>非常</b> fēicháng: vô cùng · <b>高兴</b> gāoxìng: vui mừng.',
+   gram:'<b>教 + ai + làm gì</b>: <span class="cn">教我做中国菜</span> = dạy tôi nấu món Trung Quốc. <b>非常 + tính từ</b> nhấn mạnh mức độ: <span class="cn">非常高兴</span>.',
+   mean:'Người bạn hứa cuối tuần dạy nấu món Trung Quốc, khiến nhân vật rất vui.'},
+  {i:3,
+   words:'<b>很好</b>: rất tốt · <b>的</b> de: của/định ngữ · <b>但是</b> dànshì: nhưng · <b>英语</b> yīngyǔ: tiếng Anh · <b>不好</b>: không giỏi · <b>想</b> xiǎng: nghĩ/muốn · <b>学习</b> xuéxí: học · <b>汉语</b> Hànyǔ: tiếng Trung · <b>就</b> jiù: thế là · <b>交流</b> jiāoliú: giao lưu · <b>更多</b> gèng duō: nhiều hơn.',
+   gram:'<b>的</b> nối định ngữ: <span class="cn">很好的朋友</span> = người bạn rất tốt. <b>但是</b> nối ý đối lập. <b>更 + 多</b> = nhiều hơn (so sánh).',
+   mean:'Vì bạn nói tiếng Anh không giỏi, nhân vật quyết tâm học tiếng Trung để cả hai giao lưu được nhiều hơn — câu kết thể hiện động lực học tập.'}
+];
+
+/* ====== ĐỌC HIỂU ====== */
+const CTF = [
+  {s:'我在公司认识了一个新朋友。',   vi:'Tôi quen một người bạn mới ở công ty.', a:true},
+  {s:'我的新朋友是美国人。',         vi:'Bạn mới của tôi là người Mỹ.', a:false},
+  {s:'晚上朋友带我去中国饭馆。',     vi:'Buổi tối bạn dẫn tôi đến quán ăn Trung Quốc.', a:true},
+  {s:'这是我第一次吃中国菜。',       vi:'Đây là lần đầu tôi ăn món Trung Quốc.', a:true},
+  {s:'我不喜欢中国菜。',             vi:'Tôi không thích món Trung Quốc.', a:false},
+  {s:'朋友的英语很好。',             vi:'Tiếng Anh của bạn rất giỏi.', a:false}
+];
+const CMCQ = [
+  {q:'我在哪里认识新朋友？', opts:['在公司','在学校','在饭馆'], a:0},
+  {q:'我的新朋友是哪国人？', opts:['美国人','中国人','日本人'], a:1},
+  {q:'晚上朋友带我去哪儿？', opts:['公司','中国饭馆','学校'], a:1},
+  {q:'周末朋友想教我做什么？', opts:['做中国菜','说英语','看书'], a:0},
+  {q:'我为什么想学习汉语？', opts:['想和朋友交流更多','想去美国','想看电视'], a:0}
+];
+const CFILL = [
+  {before:'我在公司',   after:'了一个新朋友。', answer:'认识', options:['认识','休息','喜欢'], vi:'Tôi quen một người bạn mới ở công ty.'},
+  {before:'晚上他',     after:'我去饭馆。',     answer:'带',   options:['带','教','买'],       vi:'Buổi tối anh ấy dẫn tôi đến quán ăn.'},
+  {before:'周末他可以', after:'我做菜。',       answer:'教',   options:['教','认识','带'],     vi:'Cuối tuần anh ấy có thể dạy tôi nấu ăn.'},
+  {before:'我们可以交流',after:'多了。',         answer:'更',   options:['更','很','非常'],     vi:'Chúng tôi có thể giao lưu nhiều hơn.'}
+];
+const CMATCH = [
+  {left:'今天在公司，',   right:'我认识了一个新朋友。', vi:'Hôm nay ở công ty, tôi quen một người bạn mới.'},
+  {left:'晚上他带我',     right:'去了一个中国饭馆。',   vi:'Buổi tối anh ấy dẫn tôi đến một quán ăn Trung Quốc.'},
+  {left:'周末他可以',     right:'教我做中国菜。',       vi:'Cuối tuần anh ấy có thể dạy tôi nấu món Trung Quốc.'},
+  {left:'我想学习汉语，', right:'和他交流更多。',       vi:'Tôi muốn học tiếng Trung để giao lưu với anh ấy nhiều hơn.'}
+];
+/* who: 'W' = Tôi (người viết) · 'B' = Người bạn */
+const CWHO = [
+  {s:'带我去中国饭馆。', who:'B'},
+  {s:'第一次吃中国菜。', who:'W'},
+  {s:'可以教我做中国菜。', who:'B'},
+  {s:'想学习汉语。',     who:'W'},
+  {s:'是中国人。',       who:'B'},
+  {s:'非常高兴。',       who:'W'}
+];
+const CORDER = [
+  {cn:'今天在公司认识了一个新朋友。'},
+  {cn:'晚上他带我去了一个中国饭馆。'},
+  {cn:'他说周末可以教我做中国菜。'},
+  {cn:'我想我可以学习汉语，交流更多。'}
+];
+const CCOMPLETE = [
+  {ctx:'A：晚上你想做什么？<br>B：______', opts:['我想去中国饭馆。','我是老师。','这是一本书。'], a:0},
+  {ctx:'A：这是你第一次吃中国菜吗？<br>B：______', opts:['对，第一次。','我有一只狗。','我去学校。'], a:0},
+  {ctx:'A：周末我可以教你做中国菜。<br>B：______', opts:['太好了，非常高兴！','我不认识他。','他很忙。'], a:0}
+];
+
+/* ====== LUYỆN VIẾT: 12 câu sắp xếp ====== */
+const WRITE = [
+  {chunks:['今天','我','在公司','认识','新朋友'],            vi:'Hôm nay tôi làm quen bạn mới ở công ty.',           note:'在 + nơi chốn + V: 在公司认识.'},
+  {chunks:['他','是','一个','中国','人'],                    vi:'Anh ấy là một người Trung Quốc.',                   note:'Lượng từ 个: 一个…人.'},
+  {chunks:['晚上','他','带','我','去','饭馆'],               vi:'Buổi tối anh ấy dẫn tôi đến quán ăn.',              note:'带 + ai + 去 + nơi.'},
+  {chunks:['这','是','我','第一次','吃','中国菜'],           vi:'Đây là lần đầu tôi ăn món Trung Quốc.',             note:'第一次 + V = lần đầu làm gì.'},
+  {chunks:['中国菜','很','好吃，','我','很','喜欢'],          vi:'Món Trung Quốc rất ngon, tôi rất thích.',           note:'很 + tính từ; 好吃 = ngon.'},
+  {chunks:['周末','他','可以','教','我','做菜'],             vi:'Cuối tuần anh ấy có thể dạy tôi nấu ăn.',           note:'教 + ai + làm gì.'},
+  {chunks:['认识','他，','我','非常','高兴'],                vi:'Quen anh ấy, tôi rất vui.',                         note:'非常 + 高兴 (tính từ chỉ cảm xúc).'},
+  {chunks:['他','的','英语','不','好'],                      vi:'Tiếng Anh của anh ấy không tốt.',                   note:'的 chỉ sở hữu; 不 + tính từ.'},
+  {chunks:['我','想','学习','汉语'],                         vi:'Tôi muốn học tiếng Trung.',                         note:'想 + động từ = muốn làm gì.'},
+  {chunks:['我们','可以','用','汉语','交流'],                vi:'Chúng tôi có thể giao lưu bằng tiếng Trung.',       note:'用 + công cụ + V: 用汉语交流.'},
+  {chunks:['他','是','我','很好','的','朋友'],               vi:'Anh ấy là người bạn rất tốt của tôi.',              note:'的 nối định ngữ: 很好的朋友.'},
+  {chunks:['我们','可以','交流','更','多','了'],             vi:'Chúng tôi có thể giao lưu nhiều hơn rồi.',          note:'更 + 多 = nhiều hơn; 了 chỉ thay đổi.'}
+];
+
+/* ====== LUYỆN NÓI ====== */
+const ECHO = [
+  {cn:'今天我认识了一个新朋友。',     py:'Jīntiān wǒ rènshi le yí ge xīn péngyou.', vi:'Hôm nay tôi quen một người bạn mới.'},
+  {cn:'晚上他带我去中国饭馆。',       py:'Wǎnshang tā dài wǒ qù Zhōngguó fànguǎn.', vi:'Buổi tối anh ấy dẫn tôi đến quán ăn Trung Quốc.'},
+  {cn:'这是我第一次吃中国菜。',       py:'Zhè shì wǒ dì-yī cì chī Zhōngguó cài.',   vi:'Đây là lần đầu tôi ăn món Trung Quốc.'},
+  {cn:'周末他可以教我做菜。',         py:'Zhōumò tā kěyǐ jiāo wǒ zuò cài.',         vi:'Cuối tuần anh ấy có thể dạy tôi nấu ăn.'},
+  {cn:'我非常高兴。',                 py:'Wǒ fēicháng gāoxìng.',                    vi:'Tôi vô cùng vui mừng.'},
+  {cn:'我们可以用汉语交流更多。',     py:'Wǒmen kěyǐ yòng Hànyǔ jiāoliú gèng duō.', vi:'Chúng tôi có thể giao lưu bằng tiếng Trung nhiều hơn.'}
+];
+/* Đóng vai: 3 tình huống, A/B luân phiên */
+const ROLE = [
+  {title:'🧑‍🤝‍🧑 Hai người bạn', lines:[
+    {r:'A', cn:'晚上你想做什么？',         py:'Wǎnshang nǐ xiǎng zuò shénme?'},
+    {r:'B', cn:'我想去中国饭馆。',         py:'Wǒ xiǎng qù Zhōngguó fànguǎn.'},
+    {r:'A', cn:'我带你去！',               py:'Wǒ dài nǐ qù!'},
+    {r:'B', cn:'太好了，非常高兴！',       py:'Tài hǎo le, fēicháng gāoxìng!'}
+  ]},
+  {title:'💼 Đồng nghiệp', lines:[
+    {r:'A', cn:'今天在公司认识你，很高兴。', py:'Jīntiān zài gōngsī rènshi nǐ, hěn gāoxìng.'},
+    {r:'B', cn:'我也很高兴。',               py:'Wǒ yě hěn gāoxìng.'},
+    {r:'A', cn:'周末你想吃中国菜吗？',       py:'Zhōumò nǐ xiǎng chī Zhōngguó cài ma?'},
+    {r:'B', cn:'好，这是我第一次吃中国菜。', py:'Hǎo, zhè shì wǒ dì-yī cì chī Zhōngguó cài.'}
+  ]},
+  {title:'👩‍🏫 Giáo viên và học sinh', lines:[
+    {r:'A', cn:'周末我教你做中国菜，好吗？', py:'Zhōumò wǒ jiāo nǐ zuò Zhōngguó cài, hǎo ma?'},
+    {r:'B', cn:'太好了！我很高兴。',         py:'Tài hǎo le! Wǒ hěn gāoxìng.'},
+    {r:'A', cn:'我们用汉语交流。',           py:'Wǒmen yòng Hànyǔ jiāoliú.'},
+    {r:'B', cn:'好，我们可以交流更多。',     py:'Hǎo, wǒmen kěyǐ jiāoliú gèng duō.'}
+  ]}
+];
+/* Luyện mẫu câu: nhìn gợi ý → tự nói */
+const PATTERN = [
+  {vi:'Dẫn ai đó đi đâu (带…去…)',      model:'他带我去饭馆。',         py:'Tā dài wǒ qù fànguǎn.'},
+  {vi:'Dạy ai làm gì (教…做…)',         model:'他教我做中国菜。',       py:'Tā jiāo wǒ zuò Zhōngguó cài.'},
+  {vi:'Lần đầu làm gì (第一次…)',       model:'这是我第一次吃中国菜。', py:'Zhè shì wǒ dì-yī cì chī Zhōngguó cài.'},
+  {vi:'Giao lưu bằng… (用…交流)',       model:'我们用汉语交流。',       py:'Wǒmen yòng Hànyǔ jiāoliú.'},
+  {vi:'…nhiều hơn (更多)',              model:'我们可以交流更多。',     py:'Wǒmen kěyǐ jiāoliú gèng duō.'}
+];
+/* Trả lời câu hỏi cá nhân (≥15) */
+const PERSONAL = [
+  {q:'你认识中国朋友吗？',     py:'Nǐ rènshi Zhōngguó péngyou ma?',       vi:'Bạn có quen bạn người Trung Quốc không?', ans:['我认识。','我不认识。'], ansvi:'Mình quen / không quen.'},
+  {q:'你喜欢吃中国菜吗？',     py:'Nǐ xǐhuan chī Zhōngguó cài ma?',       vi:'Bạn có thích ăn món Trung Quốc không?',   ans:['我很喜欢。','我不太喜欢。'], ansvi:'Mình rất thích / không thích lắm.'},
+  {q:'晚上你做什么？',         py:'Wǎnshang nǐ zuò shénme?',              vi:'Buổi tối bạn làm gì?',                    ans:['晚上我在家休息。'], ansvi:'Buổi tối mình ở nhà nghỉ ngơi.'},
+  {q:'周末你做什么？',         py:'Zhōumò nǐ zuò shénme?',                vi:'Cuối tuần bạn làm gì?',                   ans:['周末我休息。','周末我去商店。'], ansvi:'Cuối tuần mình nghỉ / đi cửa hàng.'},
+  {q:'你会做菜吗？',           py:'Nǐ huì zuò cài ma?',                   vi:'Bạn biết nấu ăn không?',                  ans:['我会做菜。','我不会做菜。'], ansvi:'Mình biết / không biết nấu ăn.'},
+  {q:'你想学习汉语吗？',       py:'Nǐ xiǎng xuéxí Hànyǔ ma?',             vi:'Bạn có muốn học tiếng Trung không?',      ans:['我想学习汉语。'], ansvi:'Mình muốn học tiếng Trung.'},
+  {q:'你喜欢中国饭馆吗？',     py:'Nǐ xǐhuan Zhōngguó fànguǎn ma?',       vi:'Bạn có thích quán ăn Trung Quốc không?',  ans:['我很喜欢。','我不喜欢。'], ansvi:'Mình rất thích / không thích.'},
+  {q:'谁教你汉语？',           py:'Shéi jiāo nǐ Hànyǔ?',                  vi:'Ai dạy bạn tiếng Trung?',                 ans:['老师教我汉语。'], ansvi:'Cô giáo dạy mình tiếng Trung.'},
+  {q:'你今天高兴吗？',         py:'Nǐ jīntiān gāoxìng ma?',               vi:'Hôm nay bạn có vui không?',               ans:['我很高兴。','我不太高兴。'], ansvi:'Mình rất vui / không vui lắm.'},
+  {q:'你和朋友用什么交流？',   py:'Nǐ hé péngyou yòng shénme jiāoliú?',   vi:'Bạn giao lưu với bạn bằng gì?',           ans:['我们用汉语交流。','我们用英语交流。'], ansvi:'Bằng tiếng Trung / tiếng Anh.'},
+  {q:'你想认识新朋友吗？',     py:'Nǐ xiǎng rènshi xīn péngyou ma?',      vi:'Bạn có muốn quen bạn mới không?',         ans:['我想认识新朋友。'], ansvi:'Mình muốn quen bạn mới.'},
+  {q:'周末你想去饭馆吗？',     py:'Zhōumò nǐ xiǎng qù fànguǎn ma?',       vi:'Cuối tuần bạn có muốn đi quán ăn không?', ans:['我想去。','我不想去。'], ansvi:'Mình muốn / không muốn đi.'},
+  {q:'你喜欢学习汉语吗？',     py:'Nǐ xǐhuan xuéxí Hànyǔ ma?',            vi:'Bạn có thích học tiếng Trung không?',     ans:['我很喜欢。','我不太喜欢。'], ansvi:'Mình rất thích / không thích lắm.'},
+  {q:'你想去中国吗？',         py:'Nǐ xiǎng qù Zhōngguó ma?',             vi:'Bạn có muốn đi Trung Quốc không?',        ans:['我想去中国。','我不想去。'], ansvi:'Mình muốn / không muốn đi.'},
+  {q:'你的好朋友是谁？',       py:'Nǐ de hǎo péngyou shì shéi?',          vi:'Bạn thân của bạn là ai?',                 ans:['我的好朋友是……'], ansvi:'Bạn thân của mình là…'}
+];
+
+/* ====== CỦNG CỐ: mẫu câu + kiểm tra cuối ====== */
+const SUMPATTERNS = [
+  {cn:'带 + ai + 去 + nơi', vi:'dẫn ai đến đâu → 他带我去饭馆'},
+  {cn:'教 + ai + làm gì',   vi:'dạy ai làm gì → 他教我做菜'},
+  {cn:'第一次 + V',         vi:'lần đầu làm gì → 第一次吃中国菜'},
+  {cn:'用 + công cụ + 交流', vi:'giao lưu bằng… → 用汉语交流'},
+  {cn:'更 + 多/tính từ',    vi:'càng / hơn → 交流更多'}
+];
+const FINAL = [
+  {q:'"公司" nghĩa là gì?', opts:['công ty','quán ăn','trường học'], a:0},
+  {q:'"认识" nghĩa là gì?', opts:['làm quen, quen biết','nghỉ ngơi','tạm biệt'], a:0},
+  {q:'"晚上" nghĩa là gì?', opts:['buổi sáng','buổi tối','buổi chiều'], a:1},
+  {q:'"带" nghĩa là gì?', opts:['mua','dẫn, mang theo','bán'], a:1},
+  {q:'"饭馆" nghĩa là gì?', opts:['cửa hàng','quán ăn, nhà hàng','công ty'], a:1},
+  {q:'"第一" nghĩa là gì?', opts:['thứ nhất, đầu tiên','cuối cùng','một chút'], a:0},
+  {q:'"周末" nghĩa là gì?', opts:['mỗi ngày','cuối tuần','buổi tối'], a:1},
+  {q:'"教" nghĩa là gì?', opts:['học','dạy','gọi'], a:1},
+  {q:'"高兴" nghĩa là gì?', opts:['vui mừng','mệt mỏi','bận rộn'], a:0},
+  {q:'"交流" nghĩa là gì?', opts:['giao lưu, trao đổi','nghỉ ngơi','mua sắm'], a:0},
+  {q:'"更" nghĩa là gì?', opts:['hơn, càng','rất','một chút'], a:0},
+  {q:'Câu "他带我去饭馆" nghĩa là gì?', opts:['Anh ấy dẫn tôi đến quán ăn','Tôi dẫn anh ấy về nhà','Anh ấy mua cơm cho tôi'], a:0},
+  {q:'Người bạn mới là người nước nào?', opts:['Người Mỹ','Người Trung Quốc','Người Nhật'], a:1},
+  {q:'Đây là lần thứ mấy nhân vật ăn món Trung Quốc?', opts:['Lần đầu tiên (第一次)','Lần thứ hai','Đã ăn nhiều lần'], a:0},
+  {q:'Cuối tuần người bạn muốn dạy nhân vật làm gì?', opts:['Làm món Trung Quốc (做中国菜)','Nói tiếng Anh','Đọc sách'], a:0},
+  {q:'Vì sao nhân vật muốn học tiếng Trung?', opts:['Để giao lưu nhiều hơn (交流更多)','Để đi du lịch','Để làm bài tập'], a:0}
+];
+
+/* ================================================================
+   ============   PHẦN ENGINE (không cần sửa nếu chỉ đổi nội dung) =
+   ================================================================ */
+/* ---------- tiện ích ---------- */
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+function hasCN(s){return /[一-鿿]/.test(s);}
+function normCN(s){return (String(s).match(/[一-鿿]/g)||[]).join('');}
+/* danh sách từ để tô sáng trong bài đọc: từ vựng bài này + một số từ đã học (ưu tiên cụm dài) */
+const KW = VOCAB.map(v=>v.hz)
+  .concat(['新朋友','中国菜','中国人','中国饭馆','好吃','喜欢','英语','学习','汉语','可以','第一次','朋友','中国'])
+  .sort((a,b)=>b.length-a.length);
+function hl(cn){let out='',i=0;while(i<cn.length){let m=null;for(const k of KW){if(cn.startsWith(k,i)){m=k;break;}}if(m){out+='<span class="kw">'+m+'</span>';i+=m.length;}else{out+=cn[i];i++;}}return out;}
+
+/* ---------- cỡ chữ ---------- */
+let fontScale=1;
+function changeFont(d){
+  fontScale=Math.min(1.6,Math.max(0.8,+(fontScale+d*0.1).toFixed(2)));
+  document.body.style.fontSize=(18*fontScale)+'px';
+  document.getElementById('fontLbl').textContent=Math.round(fontScale*100)+'%';
+}
+
+/* ---------- phát âm (Speech Synthesis API) ---------- */
+function getZhVoice(){const vs=('speechSynthesis' in window)?window.speechSynthesis.getVoices():[];return vs.find(v=>/zh|chinese|中文|普通话|mandarin/i.test((v.lang||'')+(v.name||'')));}
+function speak(text){if(!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=0.85;const z=getZhVoice();if(z)u.voice=z;window.speechSynthesis.speak(u);}
+/* Nghe toàn bài + tô sáng câu đang đọc */
+function readAll(){
+  if(!('speechSynthesis' in window))return;
+  window.speechSynthesis.cancel();
+  const lines=document.querySelectorAll('#reading .rd-line');
+  const z=getZhVoice();
+  READING.forEach((r,idx)=>{
+    const u=new SpeechSynthesisUtterance(r.cn);u.lang='zh-CN';u.rate=0.85;if(z)u.voice=z;
+    u.onstart=()=>{lines.forEach(l=>l.classList.remove('reading-now'));if(lines[idx])lines[idx].classList.add('reading-now');};
+    u.onend=()=>{if(idx===READING.length-1)lines.forEach(l=>l.classList.remove('reading-now'));};
+    window.speechSynthesis.speak(u);
+  });
+}
+function stopRead(){if('speechSynthesis' in window)window.speechSynthesis.cancel();document.querySelectorAll('#reading .rd-line').forEach(l=>l.classList.remove('reading-now'));}
+
+/* ---------- điều hướng ---------- */
+const NAV=['Giới thiệu','Từ vựng','Flashcards','Luyện từ vựng','Bài đọc','Phân tích','Đọc hiểu','Luyện viết','Luyện nói','Củng cố'];
+let cur=0;
+function go(i){
+  cur=i;
+  document.querySelectorAll('.step').forEach((s,k)=>s.classList.toggle('active',k===i));
+  document.querySelectorAll('#nav button').forEach((b,k)=>{b.classList.toggle('active',k===i);b.classList.toggle('done',k<i);});
+  document.getElementById('bar').style.width=((i+1)/NAV.length*100)+'%';
+  if('speechSynthesis' in window)window.speechSynthesis.cancel();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function buildNav(){const n=document.getElementById('nav');NAV.forEach((t,i)=>{const b=document.createElement('button');b.innerHTML='<span class="n">'+(i+1)+'</span>'+t;b.onclick=()=>go(i);n.appendChild(b);});}
+
+/* ---------- hiển thị điểm ---------- */
+function showScore(id,ok,total){const e=document.getElementById(id);e.classList.remove('hide','good','mid');e.textContent='Đúng '+ok+'/'+total;if(ok===total)e.classList.add('good');else if(ok>=total/2)e.classList.add('mid');}
+
+/* ---------- giới thiệu ---------- */
+function buildVocabPreview(){document.getElementById('vpreview').innerHTML=VOCAB.map(v=>`<span class="vchip"><span class="cn">${v.hz}</span> <small>${v.py} · ${v.vi}</small></span>`).join('');}
+function buildWarmup(){
+  const ul=document.getElementById('warmup');
+  ul.innerHTML='';
+  WARMUP.forEach(w=>{
+    const li=document.createElement('li');
+    li.innerHTML='<span class="dot">?</span><div><b class="cn" style="font-size:1.15rem">'+w.q+'</b> <button class="btn btn-ghost btn-sm" style="padding:3px 9px">Gợi ý</button> <button class="spk btn-sm">🔊</button><div class="hide" style="color:var(--green);margin-top:4px">'+w.hint+'</div></div>';
+    const btns=li.querySelectorAll('button'),tip=li.querySelector('.hide');
+    btns[0].onclick=()=>tip.classList.toggle('hide');
+    btns[1].onclick=()=>speak(w.q);
+    ul.appendChild(li);
+  });
+}
+
+/* ---------- từ vựng ---------- */
+function buildVocab(){
+  document.getElementById('vocab').innerHTML=VOCAB.map(v=>`
+    <div class="vcard">
+      <div class="top"><span class="hz">${v.hz}</span><span class="py">${v.py}</span><button class="spk" onclick="speak('${v.hz}')">🔊</button></div>
+      <div class="mean">${v.vi} <span class="tag">${v.loai}</span></div>
+      <div class="en">${v.emoji} ${v.en}</div>
+      <div class="ex"><span class="cn">${hl(v.ex)}</span><span class="expy">${v.expy}</span><span class="exvi">${v.exvi}</span><span class="exen">${v.exen}</span>
+        <button class="spk btn-sm" style="margin-top:6px" onclick="speak('${v.ex}')">🔊 Ví dụ</button></div>
+    </div>`).join('');
+}
+
+/* ---------- flashcards (carousel) ---------- */
+let fcOrder=VOCAB.map((_,i)=>i), fcPos=0, fcFlipped=false, fcSeen=new Set();
+function renderFlash(){
+  const v=VOCAB[fcOrder[fcPos]];
+  fcSeen.add(fcOrder[fcPos]);
+  const fc=document.getElementById('flashcard');
+  fcFlipped=false; fc.classList.remove('flipped');
+  fc.innerHTML=`<div class="fc-inner">
+    <div class="fc-face fc-front"><span class="hz">${v.hz}</span><span class="tap">Bấm để lật</span></div>
+    <div class="fc-face fc-back"><span class="py">${v.py}</span><span class="mean">${v.vi}</span><span class="en">${v.emoji} ${v.en}</span>
+      <div class="ex"><span class="cn">${v.ex}</span><br><span class="py-sm">${v.expy}</span><br>${v.exvi}</div></div></div>`;
+  document.getElementById('fcCounter').textContent=(fcPos+1)+' / '+VOCAB.length;
+  document.getElementById('fcLearned').textContent='Đã xem: '+fcSeen.size+'/'+VOCAB.length+' thẻ';
+}
+function flipFlash(){fcFlipped=!fcFlipped;document.getElementById('flashcard').classList.toggle('flipped',fcFlipped);}
+function flashNext(){fcPos=(fcPos+1)%VOCAB.length;renderFlash();}
+function flashPrev(){fcPos=(fcPos-1+VOCAB.length)%VOCAB.length;renderFlash();}
+function flashShuffle(){fcOrder=shuffle(fcOrder);fcPos=0;renderFlash();}
+function flashRandom(){fcPos=Math.random()*VOCAB.length|0;renderFlash();}
+function speakFlash(){speak(VOCAB[fcOrder[fcPos]].hz);}
+
+/* ================= ENGINE DÙNG CHUNG ================= */
+/* --- (A) Nối cặp --- */
+const matchStates={};
+function renderMatchGeneric(wrapId,items,leftHTML,rightHTML,scoreId){
+  const st={cur:null,pairs:{},items};matchStates[wrapId]=st;
+  const right=shuffle(items.map((m,i)=>({i,html:rightHTML(m,i)})));
+  const w=document.getElementById(wrapId);
+  w.innerHTML='<div class="match-grid"><div class="match-col" id="'+wrapId+'_L"></div><div class="match-col" id="'+wrapId+'_R"></div></div>';
+  const L=document.getElementById(wrapId+'_L'),R=document.getElementById(wrapId+'_R');
+  items.forEach((m,i)=>{const d=document.createElement('div');d.className='match-item';d.dataset.id=i;
+    d.innerHTML='<span class="match-num">'+(i+1)+'</span>'+leftHTML(m,i);
+    d.onclick=()=>{st.cur=i;L.querySelectorAll('.match-item').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');};L.appendChild(d);});
+  right.forEach(r=>{const d=document.createElement('div');d.className='match-item';d.dataset.id=r.i;
+    d.innerHTML='<span class="match-badge"></span>'+r.html;
+    d.onclick=()=>pickRightGeneric(wrapId,r.i);R.appendChild(d);});
+  document.getElementById(scoreId).classList.add('hide');
+}
+function pickRightGeneric(wrapId,rid){
+  const st=matchStates[wrapId];if(st.cur===null)return;
+  for(const k in st.pairs){if(st.pairs[k]===rid)delete st.pairs[k];}
+  st.pairs[st.cur]=rid;st.cur=null;
+  const w=document.getElementById(wrapId);
+  w.querySelectorAll('[id$="_L"] .match-item').forEach(x=>x.classList.remove('sel'));
+  w.querySelectorAll('[id$="_R"] .match-item .match-badge').forEach(b=>{b.textContent='';b.classList.remove('set');});
+  for(const k in st.pairs){const rEl=w.querySelector('[id$="_R"] .match-item[data-id="'+st.pairs[k]+'"]');const b=rEl.querySelector('.match-badge');b.textContent=(+k+1);b.classList.add('set');}
+}
+function checkMatchGeneric(wrapId,scoreId){
+  const st=matchStates[wrapId],items=st.items;let ok=0;
+  const w=document.getElementById(wrapId);
+  w.querySelectorAll('.match-item').forEach(x=>x.classList.remove('correct','wrong'));
+  items.forEach((m,i)=>{const rid=st.pairs[i];const lEl=w.querySelector('[id$="_L"] .match-item[data-id="'+i+'"]');
+    if(rid===undefined){lEl.classList.add('wrong');return;}
+    const rEl=w.querySelector('[id$="_R"] .match-item[data-id="'+rid+'"]');
+    if(rid===i){ok++;lEl.classList.add('correct');rEl.classList.add('correct');}else{lEl.classList.add('wrong');rEl.classList.add('wrong');}});
+  showScore(scoreId,ok,items.length);
+}
+function renderMatchMean(){renderMatchGeneric('matchMeanWrap',MM,m=>`<div class="col"><span class="hz">${m.hz}</span><span class="py-sm">${m.py}</span></div>`,m=>`<span>${m.vi}</span>`,'matchMeanScore');}
+function checkMatchMean(){checkMatchGeneric('matchMeanWrap','matchMeanScore');}
+function renderMatchPy(){renderMatchGeneric('matchPyWrap',MP,m=>`<div class="col"><span class="hz">${m.hz}</span></div>`,m=>`<span class="py">${m.py}</span>`,'matchPyScore');}
+function checkMatchPy(){checkMatchGeneric('matchPyWrap','matchPyScore');}
+function renderMatchEmoji(){renderMatchGeneric('matchEmojiWrap',ME,m=>`<div class="col"><span class="hz">${m.hz}</span></div>`,m=>`<span class="emoji">${m.emoji}</span> <span>${m.vi}</span>`,'matchEmojiScore');}
+function checkMatchEmoji(){checkMatchGeneric('matchEmojiWrap','matchEmojiScore');}
+function renderCmatch(){renderMatchGeneric('cMatchWrap',CMATCH,m=>`<span class="cn">${m.left}</span>`,m=>`<span class="cn">${m.right}</span>`,'cMatchScore');}
+function checkCmatch(){checkMatchGeneric('cMatchWrap','cMatchScore');}
+
+/* --- (B) Trắc nghiệm / chọn đáp án --- */
+function renderChoiceList(wrapId,data){
+  const w=document.getElementById(wrapId);
+  w.innerHTML=data.map((m,i)=>{
+    const q=(m.q!==undefined)?m.q:m.ctx;
+    return `<div class="qrow" data-i="${i}"><p class="q-text">${i+1}. ${q}</p>
+      <div class="opts">${m.opts.map((o,j)=>`<div class="opt" data-j="${j}">${hasCN(o)?'<span class="cn">'+o+'</span>':o}</div>`).join('')}</div></div>`;
+  }).join('');
+  w.querySelectorAll('.opt').forEach(o=>{o.onclick=()=>{const r=o.closest('.qrow');r.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));o.classList.add('sel');};});
+}
+function gradeChoice(wrapId,data){
+  let ok=0;
+  document.querySelectorAll('#'+wrapId+' .qrow').forEach((row,i)=>{
+    const sel=row.querySelector('.opt.sel');
+    row.querySelectorAll('.opt').forEach(x=>x.classList.remove('correct','wrong'));
+    row.querySelectorAll('.opt').forEach((x,j)=>{if(j===data[i].a)x.classList.add('correct');});
+    if(sel){const j=+sel.dataset.j;if(j===data[i].a)ok++;else sel.classList.add('wrong');}
+  });
+  return ok;
+}
+function renderVmcq(){renderChoiceList('vmcqWrap',VMCQ);document.getElementById('vmcqScore').classList.add('hide');}
+function checkVmcq(){showScore('vmcqScore',gradeChoice('vmcqWrap',VMCQ),VMCQ.length);}
+function renderVchoose(){renderChoiceList('vchooseWrap',VCHOOSE);document.getElementById('vchooseScore').classList.add('hide');}
+function checkVchoose(){showScore('vchooseScore',gradeChoice('vchooseWrap',VCHOOSE),VCHOOSE.length);}
+function renderCmcq(){renderChoiceList('cMcqWrap',CMCQ);document.getElementById('cMcqScore').classList.add('hide');}
+function checkCmcq(){showScore('cMcqScore',gradeChoice('cMcqWrap',CMCQ),CMCQ.length);}
+function renderCcomplete(){renderChoiceList('cCompleteWrap',CCOMPLETE);document.getElementById('cCompleteScore').classList.add('hide');}
+function checkCcomplete(){showScore('cCompleteScore',gradeChoice('cCompleteWrap',CCOMPLETE),CCOMPLETE.length);}
+let CWHO_D=[];
+function renderCwho(){CWHO_D=CWHO.map(c=>({q:'<span class="cn">'+c.s+'</span>',opts:['Tôi (người viết)','Người bạn'],a:c.who==='W'?0:1}));renderChoiceList('cWhoWrap',CWHO_D);document.getElementById('cWhoScore').classList.add('hide');}
+function checkCwho(){showScore('cWhoScore',gradeChoice('cWhoWrap',CWHO_D),CWHO.length);}
+function renderFinal(){renderChoiceList('finalWrap',FINAL);document.getElementById('finalResult').classList.add('hide');}
+function checkFinal(){
+  const ok=gradeChoice('finalWrap',FINAL),total=FINAL.length,box=document.getElementById('finalResult');
+  box.classList.remove('hide');const pct=ok/total;let emo='🌱',msg='Cố gắng thêm chút nữa nhé!';
+  if(pct===1){emo='🏆';msg='Tuyệt vời! Em làm đúng hết!';}
+  else if(pct>=0.75){emo='🎉';msg='Rất tốt! Gần như hoàn hảo!';}
+  else if(pct>=0.5){emo='💪';msg='Khá lắm, ôn lại một chút nha!';}
+  box.innerHTML='<div class="emo">'+emo+'</div><div class="num">'+ok+' / '+total+'</div><div>'+msg+'</div>';
+}
+
+/* --- (C) Điền từ (select trong câu) --- */
+function renderFillGeneric(wrapId,data,scoreId){
+  document.getElementById(wrapId).innerHTML=data.map((f,i)=>{
+    const opts=shuffle(f.options).map(o=>`<option value="${o}">${o}</option>`).join('');
+    return `<div class="qrow" data-i="${i}"><p class="q-text"><span class="cn" style="font-size:1.25rem">${f.before}<select class="blank"><option value="">？</option>${opts}</select>${f.after}</span></p><span class="py-sm">${f.vi}</span></div>`;
+  }).join('');
+  document.getElementById(scoreId).classList.add('hide');
+}
+function checkFillGeneric(wrapId,data,scoreId){
+  let ok=0;
+  document.querySelectorAll('#'+wrapId+' .qrow').forEach((row,i)=>{const sel=row.querySelector('select');sel.classList.remove('correct','wrong');if(sel.value===data[i].answer){ok++;sel.classList.add('correct');}else sel.classList.add('wrong');});
+  showScore(scoreId,ok,data.length);
+}
+function renderVfill(){renderFillGeneric('vfillWrap',VFILL,'vfillScore');}
+function checkVfill(){checkFillGeneric('vfillWrap',VFILL,'vfillScore');}
+function renderCfill(){renderFillGeneric('cFillWrap',CFILL,'cFillScore');}
+function checkCfill(){checkFillGeneric('cFillWrap',CFILL,'cFillScore');}
+
+/* --- (D) Sắp xếp (chips) --- */
+const orderStates={};
+function renderOrderGeneric(wrapId,list,scoreId,getWords,getHint,joiner){
+  const st={joiner,rows:list.map(it=>{const ws=getWords(it);return{words:ws,placed:[],pool:shuffle(ws.map((_,i)=>i))};})};
+  orderStates[wrapId]=st;
+  document.getElementById(wrapId).innerHTML=list.map((it,i)=>`<div class="qrow"><p class="q-text">${i+1}. <span class="py-sm">${getHint(it)}</span></p><div class="order-answer" id="${wrapId}_a${i}"></div><div class="order-pool" id="${wrapId}_p${i}"></div></div>`).join('');
+  list.forEach((it,i)=>drawOrderGeneric(wrapId,i));
+  document.getElementById(scoreId).classList.add('hide');
+}
+function chipEl(txt,onclick){const c=document.createElement('span');c.className='chip';c.innerHTML=hasCN(txt)?'<span class="cn">'+txt+'</span>':txt;c.onclick=onclick;return c;}
+function drawOrderGeneric(wrapId,i){
+  const st=orderStates[wrapId],row=st.rows[i];
+  const ans=document.getElementById(wrapId+'_a'+i),pool=document.getElementById(wrapId+'_p'+i);
+  ans.className='order-answer';
+  ans.innerHTML=row.placed.length?'':'<span class="empty">Bấm để thêm…</span>';
+  row.placed.forEach(idx=>ans.appendChild(chipEl(row.words[idx],()=>{row.placed=row.placed.filter(x=>x!==idx);row.pool.push(idx);drawOrderGeneric(wrapId,i);})));
+  pool.innerHTML='';
+  row.pool.forEach(idx=>pool.appendChild(chipEl(row.words[idx],()=>{row.pool=row.pool.filter(x=>x!==idx);row.placed.push(idx);drawOrderGeneric(wrapId,i);})));
+}
+function checkOrderGeneric(wrapId,scoreId){
+  const st=orderStates[wrapId];let ok=0;
+  st.rows.forEach((row,i)=>{const ans=document.getElementById(wrapId+'_a'+i);const got=row.placed.map(idx=>row.words[idx]).join(st.joiner),want=row.words.join(st.joiner);ans.classList.remove('correct','wrong');if(got===want){ok++;ans.classList.add('correct');}else ans.classList.add('wrong');});
+  showScore(scoreId,ok,st.rows.length);
+  return ok;
+}
+function renderPyorder(){renderOrderGeneric('pyorderWrap',PYORDER,'pyorderScore',it=>it.syl,it=>'<span class="cn">'+it.hz+'</span> — '+it.vi,' ');}
+function checkPyorder(){checkOrderGeneric('pyorderWrap','pyorderScore');}
+function renderWrite(){
+  renderOrderGeneric('writeWrap',WRITE,'writeScore',it=>it.chunks,it=>'('+it.vi+')','');
+  WRITE.forEach((it,i)=>{const row=document.getElementById('writeWrap_a'+i).closest('.qrow');const d=document.createElement('div');d.className='reveal hide';d.id='writeWrap_e'+i;row.appendChild(d);});
+}
+function checkWrite(){
+  checkOrderGeneric('writeWrap','writeScore');
+  WRITE.forEach((it,i)=>{const e=document.getElementById('writeWrap_e'+i);e.classList.remove('hide');e.innerHTML='✅ <span class="cn">'+it.chunks.join('')+'</span> — '+it.vi+'<br><small>💡 '+it.note+'</small> <button class="spk btn-sm" style="margin-top:4px" onclick="speak(\''+it.chunks.join('')+'\')">🔊</button>';});
+}
+
+/* --- (D2) Sắp xếp trình tự câu chuyện --- */
+let corderState;
+function renderCorder(){
+  corderState={placed:[],pool:shuffle(CORDER.map((_,i)=>i))};
+  document.getElementById('cOrderWrap').innerHTML='<div class="order-answer" id="cord_a" style="flex-direction:column;align-items:stretch"></div><div class="order-pool" id="cord_p" style="flex-direction:column"></div>';
+  drawCorder();document.getElementById('cOrderScore').classList.add('hide');
+}
+function drawCorder(){
+  const st=corderState,ans=document.getElementById('cord_a'),pool=document.getElementById('cord_p');
+  ans.innerHTML=st.placed.length?'':'<span class="empty">Bấm câu bên dưới theo thứ tự…</span>';
+  st.placed.forEach((idx,pos)=>{const c=document.createElement('span');c.className='chip';c.style.textAlign='left';c.innerHTML='<b>'+(pos+1)+'.</b> <span class="cn">'+CORDER[idx].cn+'</span>';c.onclick=()=>{st.placed=st.placed.filter(x=>x!==idx);st.pool.push(idx);drawCorder();};ans.appendChild(c);});
+  pool.innerHTML='';
+  st.pool.forEach(idx=>{const c=document.createElement('span');c.className='chip';c.style.textAlign='left';c.innerHTML='<span class="cn">'+CORDER[idx].cn+'</span>';c.onclick=()=>{st.pool=st.pool.filter(x=>x!==idx);st.placed.push(idx);drawCorder();};pool.appendChild(c);});
+}
+function checkCorder(){
+  const ans=document.getElementById('cord_a');ans.classList.remove('correct','wrong');
+  let c=0;corderState.placed.forEach((idx,pos)=>{if(idx===pos)c++;});
+  ans.classList.add(c===CORDER.length?'correct':'wrong');
+  showScore('cOrderScore',c,CORDER.length);
+}
+
+/* --- (E) Đúng/Sai --- */
+function renderCtf(){
+  document.getElementById('cTFWrap').innerHTML=CTF.map((t,i)=>`<div class="qrow" data-i="${i}"><p class="q-text"><span class="cn" style="font-size:1.2rem">${i+1}. ${t.s}</span><br><span class="py-sm">${t.vi}</span></p><div class="opts"><div class="opt" data-v="true">✔ Đúng</div><div class="opt" data-v="false">✘ Sai</div></div></div>`).join('');
+  document.querySelectorAll('#cTFWrap .opt').forEach(o=>{o.onclick=()=>{const r=o.closest('.qrow');r.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));o.classList.add('sel');};});
+  document.getElementById('cTFScore').classList.add('hide');
+}
+function checkCtf(){
+  let ok=0;
+  document.querySelectorAll('#cTFWrap .qrow').forEach((row,i)=>{const sel=row.querySelector('.opt.sel');row.querySelectorAll('.opt').forEach(x=>x.classList.remove('correct','wrong'));const want=String(CTF[i].a);row.querySelectorAll('.opt').forEach(x=>{if(x.dataset.v===want)x.classList.add('correct');});if(sel){if(sel.dataset.v===want)ok++;else sel.classList.add('wrong');}});
+  showScore('cTFScore',ok,CTF.length);
+}
+
+/* --- (F) Kéo thả ghép cặp --- */
+let dragSel=null;
+function makeDragItem(i){
+  const el=document.createElement('div');el.className='drag-item';el.draggable=true;el.dataset.id=i;el.innerHTML='<span class="cn">'+DRAG[i].hz+'</span>';
+  el.addEventListener('dragstart',e=>{dragSel=el;el.classList.add('dragging');e.dataTransfer.setData('text/plain',i);});
+  el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+  el.addEventListener('click',e=>{e.stopPropagation();if(dragSel===el){el.classList.remove('sel');dragSel=null;}else{if(dragSel)dragSel.classList.remove('sel');dragSel=el;el.classList.add('sel');}});
+  return el;
+}
+function placeInSlot(slot,item){
+  if(!item)return;const pool=document.getElementById('dragPool');
+  const existing=slot.querySelector('.drag-item');
+  if(existing&&existing!==item)pool.appendChild(existing);
+  slot.appendChild(item);item.classList.remove('sel','dragging');dragSel=null;
+  slot.classList.remove('correct','wrong');
+}
+function attachSlot(slot){
+  slot.addEventListener('dragover',e=>{e.preventDefault();slot.classList.add('over');});
+  slot.addEventListener('dragleave',()=>slot.classList.remove('over'));
+  slot.addEventListener('drop',e=>{e.preventDefault();slot.classList.remove('over');placeInSlot(slot,dragSel);});
+  slot.addEventListener('click',()=>{if(dragSel&&dragSel.parentElement!==slot)placeInSlot(slot,dragSel);});
+}
+function renderDrag(){
+  const w=document.getElementById('dragWrap');
+  const items=shuffle(DRAG.map((d,i)=>i)),slots=shuffle(DRAG.map((d,i)=>i));
+  w.innerHTML='<div class="drag-wrap"><div><p class="hint" style="margin:.2em 0">Chữ Hán (kéo / bấm):</p><div class="drag-pool" id="dragPool"></div></div><div class="drop-list" id="dropList"></div></div>';
+  const pool=document.getElementById('dragPool');items.forEach(i=>pool.appendChild(makeDragItem(i)));
+  pool.addEventListener('dragover',e=>e.preventDefault());
+  pool.addEventListener('drop',e=>{e.preventDefault();if(dragSel){pool.appendChild(dragSel);dragSel.classList.remove('sel');dragSel=null;}});
+  const list=document.getElementById('dropList');
+  slots.forEach(i=>{const row=document.createElement('div');row.className='drop-row';row.innerHTML='<div class="drop-slot" data-correct="'+i+'"></div><span class="mean">'+DRAG[i].vi+'</span>';attachSlot(row.querySelector('.drop-slot'));list.appendChild(row);});
+  dragSel=null;document.getElementById('dragScore').classList.add('hide');
+}
+function checkDrag(){
+  let ok=0;
+  document.querySelectorAll('#dragWrap .drop-slot').forEach(slot=>{slot.classList.remove('correct','wrong');const item=slot.querySelector('.drag-item');if(item&&+item.dataset.id===+slot.dataset.correct){ok++;slot.classList.add('correct');}else slot.classList.add('wrong');});
+  showScore('dragScore',ok,DRAG.length);
+}
+
+/* --- (G) Trò chơi lật thẻ ghi nhớ --- */
+let memCards=[],memFlip=[],memLock=false,memMoves=0,memPairs=0;
+function updateMemStat(){document.getElementById('memStat').textContent='Lượt: '+memMoves+' · Cặp: '+memPairs+'/'+MEM.length;}
+function renderMem(){
+  const cards=[];MEM.forEach((m,i)=>{cards.push({pid:i,t:'hz',txt:m.hz});cards.push({pid:i,t:'vi',txt:m.vi});});
+  memCards=shuffle(cards);memFlip=[];memLock=false;memMoves=0;memPairs=0;
+  const g=document.createElement('div');g.className='mem-grid';g.id='memGrid';
+  const w=document.getElementById('memWrap');w.innerHTML='';w.appendChild(g);
+  memCards.forEach((c,idx)=>{const d=document.createElement('div');d.className='mem-card';d.dataset.idx=idx;
+    d.innerHTML='<div class="mem-in"><div class="mem-face mem-front">?</div><div class="mem-face mem-back">'+(c.t==='hz'?'<span class="cn">'+c.txt+'</span>':c.txt)+'</div></div>';
+    d.onclick=()=>memClick(idx,d);g.appendChild(d);});
+  updateMemStat();
+}
+function memClick(idx,d){
+  if(memLock||d.classList.contains('matched')||d.classList.contains('flip'))return;
+  d.classList.add('flip');memFlip.push({idx,d});
+  if(memFlip.length===2){
+    memMoves++;memLock=true;const[a,b]=memFlip;updateMemStat();
+    if(memCards[a.idx].pid===memCards[b.idx].pid){
+      setTimeout(()=>{a.d.classList.add('matched');b.d.classList.add('matched');memFlip=[];memLock=false;memPairs++;updateMemStat();if(memPairs===MEM.length)document.getElementById('memStat').innerHTML='🎉 Hoàn thành trong '+memMoves+' lượt!';},350);
+    }else{
+      setTimeout(()=>{a.d.classList.remove('flip');b.d.classList.remove('flip');memFlip=[];memLock=false;},850);
+    }
+  }
+}
+
+/* --- (H) Trò chơi tính giờ --- */
+let timedScore=0,timedTotal=0,timedTimer=null,timedLeft=0,timedCur=null,timedLock=false;
+function renderTimed(){
+  clearInterval(timedTimer);
+  document.getElementById('timedWrap').innerHTML='<div class="timed-box"><p class="timed-stat" id="timedHud">Bấm Bắt đầu để chơi ('+TIMED_SECONDS+' giây).</p><div class="timer-bar"><i id="timedFill"></i></div><div id="timedArea"></div><div class="btn-row" style="justify-content:center"><button class="btn btn-gold" onclick="startTimed()">▶️ Bắt đầu</button></div></div>';
+}
+function startTimed(){
+  timedScore=0;timedTotal=0;timedLeft=TIMED_SECONDS;timedLock=false;clearInterval(timedTimer);
+  document.getElementById('timedFill').style.width='100%';
+  nextTimed();updateTimedHud();
+  timedTimer=setInterval(()=>{timedLeft--;document.getElementById('timedFill').style.width=Math.max(timedLeft,0)/TIMED_SECONDS*100+'%';updateTimedHud();if(timedLeft<=0)endTimed();},1000);
+}
+function nextTimed(){
+  timedLock=false;
+  const correct=VOCAB[Math.random()*VOCAB.length|0];timedCur=correct;
+  const opts=shuffle([correct].concat(shuffle(VOCAB.filter(v=>v!==correct)).slice(0,3)));
+  document.getElementById('timedArea').innerHTML='<div style="color:var(--muted)">Chọn chữ Hán cho nghĩa:</div><div class="timed-q">'+correct.vi+'</div><div class="timed-opts">'+opts.map(o=>'<div class="opt" onclick="answerTimed(this,\''+o.hz+'\')"><span class="cn">'+o.hz+'</span></div>').join('')+'</div>';
+}
+function answerTimed(el,hz){
+  if(timedLock||timedLeft<=0)return;timedLock=true;timedTotal++;
+  if(hz===timedCur.hz){timedScore++;el.classList.add('correct');}
+  else{el.classList.add('wrong');document.querySelectorAll('#timedArea .opt').forEach(o=>{if(o.textContent===timedCur.hz)o.classList.add('correct');});}
+  updateTimedHud();setTimeout(()=>{if(timedLeft>0)nextTimed();},400);
+}
+function updateTimedHud(){const h=document.getElementById('timedHud');if(h)h.innerHTML='⏱️ '+Math.max(timedLeft,0)+'s · Điểm: <b>'+timedScore+'</b>/'+timedTotal;}
+function endTimed(){
+  clearInterval(timedTimer);timedLock=true;
+  const emo=timedScore>=8?'🏆':timedScore>=5?'🎉':'💪';
+  document.getElementById('timedArea').innerHTML='<div class="result-big"><div class="emo">'+emo+'</div><div class="num">'+timedScore+' điểm</div><div>Đúng '+timedScore+'/'+timedTotal+' câu trong '+TIMED_SECONDS+' giây!</div></div>';
+  const h=document.getElementById('timedHud');if(h)h.textContent='Hết giờ! Bấm Bắt đầu để chơi lại.';
+}
+
+/* --- (J) Bài đọc & phân tích --- */
+let showPy=true,showVi=false;
+function buildReading(){
+  document.getElementById('reading').innerHTML=READING.map((r,i)=>`<div class="rd-line"><div class="rd-num">${i+1}</div><div class="bubble"><span class="cn">${hl(r.cn)} <button class="play" onclick="speak('${r.cn}')">🔊</button></span><span class="py rd-py ${showPy?'':'hide'}">${r.py}</span><span class="vi rd-vi ${showVi?'':'hide'}">${r.vi}</span></div></div>`).join('');
+}
+function togglePy(){showPy=!showPy;document.querySelectorAll('.rd-py').forEach(e=>e.classList.toggle('hide',!showPy));document.getElementById('btnPy').textContent=showPy?'Ẩn pinyin':'Hiện pinyin';}
+function toggleVi(){showVi=!showVi;document.querySelectorAll('.rd-vi').forEach(e=>e.classList.toggle('hide',!showVi));document.getElementById('btnVi').textContent=showVi?'Ẩn nghĩa':'Hiện nghĩa';}
+function renderAnalysis(){
+  document.getElementById('analysis').innerHTML=ANALYSIS.map(seg=>{const r=READING[seg.i];return `<div class="card"><span class="pill">Câu ${seg.i+1}</span><div class="seg"><span class="cn">${hl(r.cn)}</span><span class="py">${r.py}</span><span class="vi">${r.vi}</span><span class="en">${r.en}</span><button class="spk btn-sm" style="margin-top:6px" onclick="speak('${r.cn}')">🔊 Nghe câu</button></div><div class="note"><b>📚 Từ mới:</b> ${seg.words}</div><div class="note gram"><b>🧩 Ngữ pháp:</b> ${seg.gram}</div><div class="note mean"><b>💡 Ý nghĩa:</b> ${seg.mean}</div></div>`;}).join('');
+}
+
+/* --- (L) Luyện nói --- */
+function renderEcho(){document.getElementById('echoWrap').innerHTML=ECHO.map((s,i)=>`<div class="card speak-card"><div class="speak-top"><span class="pill">Câu ${i+1}</span><button class="btn btn-ghost btn-sm" onclick="speak('${s.cn}')">🔊 Nghe & nhắc lại</button></div><div class="speak-q cn">${s.cn}</div><div class="py">${s.py}</div><div class="vi-q">${s.vi}</div></div>`).join('');}
+function renderRole(){document.getElementById('roleWrap').innerHTML=ROLE.map(sc=>`<div class="card aqua" style="margin-bottom:12px"><span class="pill aqua">${sc.title}</span>${sc.lines.map(l=>`<div class="role-line"><span class="tagrole ${l.r==='A'?'t':'s'}">${l.r}</span><div><span class="cn" style="font-size:1.2rem">${l.cn}</span> <button class="spk btn-sm" onclick="speak('${l.cn}')">🔊</button><br><span class="py-sm">${l.py}</span></div></div>`).join('')}</div>`).join('');}
+function renderPattern(){document.getElementById('patternWrap').innerHTML=PATTERN.map((p,i)=>`<div class="card speak-card"><span class="pill aqua">Gợi ý ${i+1}</span><div style="font-size:1.1rem;margin:4px 0">${p.vi}</div><button class="btn btn-ghost btn-sm" onclick="this.nextElementSibling.classList.toggle('hide')">💡 Xem câu mẫu</button><div class="speak-ans hide"><div class="ans-line cn">${p.model}</div><div class="ansvi">${p.py}</div><button class="spk btn-sm" style="margin-top:6px" onclick="speak('${p.model}')">🔊 Nghe</button></div></div>`).join('');}
+function renderPersonal(){document.getElementById('personalWrap').innerHTML=PERSONAL.map((s,i)=>`<div class="card speak-card"><div class="speak-top"><span class="pill">Câu ${i+1}</span><button class="btn btn-ghost btn-sm" onclick="speak('${s.q}')">🔊 Nghe</button></div><div class="speak-q cn">${s.q}</div><div class="py">${s.py}</div><div class="vi-q">${s.vi}</div><button class="btn btn-ghost btn-sm" onclick="this.nextElementSibling.classList.toggle('hide')">💡 Gợi ý trả lời</button><div class="speak-ans hide">${s.ans.map(a=>`<div class="ans-line cn">${a}</div>`).join('')}<div class="ansvi">${s.ansvi}</div></div></div>`).join('');}
+
+/* --- (M) Củng cố --- */
+function buildSumVocab(){document.getElementById('sumVocab').innerHTML=VOCAB.map(v=>`<span class="vchip"><span class="cn">${v.hz}</span> <small>${v.vi}</small></span>`).join('');}
+function buildSumPatterns(){document.getElementById('sumPatterns').innerHTML=SUMPATTERNS.map(p=>`<li><span class="dot">▪</span><div><b class="cn">${p.cn}</b> — ${p.vi}</div></li>`).join('');}
+
+/* ---------- khởi tạo ---------- */
+buildNav();buildVocabPreview();buildWarmup();buildVocab();renderFlash();
+renderMatchMean();renderMatchPy();renderMatchEmoji();renderVmcq();renderVfill();renderVchoose();renderDrag();renderMem();renderPyorder();renderTimed();
+buildReading();renderAnalysis();
+renderCtf();renderCmcq();renderCfill();renderCmatch();renderCwho();renderCorder();renderCcomplete();
+renderWrite();
+renderEcho();renderRole();renderPattern();renderPersonal();
+buildSumVocab();buildSumPatterns();renderFinal();
+if('speechSynthesis' in window){window.speechSynthesis.getVoices();window.speechSynthesis.onvoiceschanged=()=>window.speechSynthesis.getVoices();}
+go(0);
+</script>
+</body>
+</html>
